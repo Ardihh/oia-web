@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -17,28 +17,57 @@ interface NavbarProps {
   locale: string;
 }
 
+const HOVER_OPEN_DELAY_MS = 120;
+const HOVER_CLOSE_GRACE_MS = 250;
+
 function normalizePath(url: string): string {
   const [pathOnly] = url.split(/[?#]/);
   return pathOnly.endsWith('/') ? pathOnly : `${pathOnly}/`;
 }
 
+/**
+ * Sticky site navigation header with instant card mega-menu panels (desktop)
+ * and full-screen accessible accordion drawer (<1024px).
+ */
 export function Navbar({ locale }: NavbarProps) {
   const pathname = usePathname() || `/${locale}/`;
   const t = useTranslations('nav');
   const { content } = useSiteContent();
   const isEn = locale === 'en';
-  const lang = isEn ? 'en' : 'id';
 
   const [openGroupId, setOpenGroupId] = useState<string | null>(null);
+  const [panelMaxHeight, setPanelMaxHeight] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedMobileGroups, setExpandedMobileGroups] = useState<Record<string, boolean>>({});
   const [isAdminPath, setIsAdminPath] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | HTMLAnchorElement | null>>({});
+  const primaryFocusRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const firstPanelCardRef = useRef<HTMLAnchorElement | null>(null);
+  const focusFirstCardOnOpenRef = useRef(false);
+
+  const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const mobileDialogRef = useRef<HTMLDivElement>(null);
   const mobileCloseRef = useRef<HTMLButtonElement>(null);
+
+  const clearHoverTimers = useCallback(() => {
+    if (openTimerRef.current) {
+      clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearHoverTimers();
+  }, [clearHoverTimers]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location.pathname.includes('/admin')) {
@@ -65,9 +94,10 @@ export function Navbar({ locale }: NavbarProps) {
 
   // Close menus whenever route changes
   useEffect(() => {
+    clearHoverTimers();
     setOpenGroupId(null);
     setMobileMenuOpen(false);
-  }, [pathname]);
+  }, [pathname, clearHoverTimers]);
 
   // Close mobile menu on resize to desktop
   useEffect(() => {
@@ -75,20 +105,49 @@ export function Navbar({ locale }: NavbarProps) {
       if (window.innerWidth >= 1024) {
         setMobileMenuOpen(false);
       } else {
+        clearHoverTimers();
         setOpenGroupId(null);
       }
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [clearHoverTimers]);
 
-  // Desktop: Esc closes panel and returns focus to trigger; click outside closes panel
+  // Keep panel maxHeight fitted within remaining viewport below sticky header bottom
+  useEffect(() => {
+    if (!openGroupId) {
+      setPanelMaxHeight(null);
+      return;
+    }
+
+    const updatePanelBounds = () => {
+      if (!headerRef.current) return;
+      const bottom = headerRef.current.getBoundingClientRect().bottom;
+      setPanelMaxHeight(Math.max(200, Math.floor(window.innerHeight - bottom)));
+    };
+
+    updatePanelBounds();
+    if (focusFirstCardOnOpenRef.current) {
+      focusFirstCardOnOpenRef.current = false;
+      firstPanelCardRef.current?.focus();
+    }
+
+    window.addEventListener('scroll', updatePanelBounds, { passive: true });
+    window.addEventListener('resize', updatePanelBounds);
+    return () => {
+      window.removeEventListener('scroll', updatePanelBounds);
+      window.removeEventListener('resize', updatePanelBounds);
+    };
+  }, [openGroupId]);
+
+  // Desktop: Esc closes panel and returns focus to trigger; outside click closes panel
   useEffect(() => {
     if (!openGroupId) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
+        clearHoverTimers();
         const returningId = openGroupId;
         setOpenGroupId(null);
         triggerRefs.current[returningId]?.focus();
@@ -97,6 +156,7 @@ export function Navbar({ locale }: NavbarProps) {
 
     const handlePointerDown = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        clearHoverTimers();
         setOpenGroupId(null);
       }
     };
@@ -107,7 +167,7 @@ export function Navbar({ locale }: NavbarProps) {
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mousedown', handlePointerDown);
     };
-  }, [openGroupId]);
+  }, [openGroupId, clearHoverTimers]);
 
   // Mobile menu: lock scroll, trap focus, Esc closes and returns focus
   useEffect(() => {
@@ -116,10 +176,8 @@ export function Navbar({ locale }: NavbarProps) {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    // Focus close button immediately on open
     mobileCloseRef.current?.focus();
 
-    // Open the active group (or first group) by default inside the mobile drawer
     const normCurrent = normalizePath(pathname);
     const activeGrp = navGroups.find((g) => {
       const viewAllMatch = normalizePath(resolveInternalHref(g.viewAllHref, locale)) === normCurrent;
@@ -187,23 +245,59 @@ export function Navbar({ locale }: NavbarProps) {
     return grp.items.some((item) => isHrefActive(item.href));
   };
 
-  const handleTriggerKeyDown = (e: React.KeyboardEvent, idx: number, grp: NavGroupItem) => {
+  const scheduleOpenGroup = (grpId: string) => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (openGroupId === grpId) return;
+    if (openTimerRef.current) clearTimeout(openTimerRef.current);
+    openTimerRef.current = setTimeout(() => {
+      setOpenGroupId(grpId);
+      openTimerRef.current = null;
+    }, HOVER_OPEN_DELAY_MS);
+  };
+
+  const scheduleClosePanel = () => {
+    if (openTimerRef.current) {
+      clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      setOpenGroupId(null);
+      closeTimerRef.current = null;
+    }, HOVER_CLOSE_GRACE_MS);
+  };
+
+  const cancelClosePanel = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const handleGroupKeyDown = (e: React.KeyboardEvent, idx: number, grp: NavGroupItem) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       const nextGrp = navGroups[(idx + 1) % navGroups.length];
-      triggerRefs.current[nextGrp.id]?.focus();
+      (primaryFocusRefs.current[nextGrp.id] || triggerRefs.current[nextGrp.id])?.focus();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       const prevGrp = navGroups[(idx - 1 + navGroups.length) % navGroups.length];
-      triggerRefs.current[prevGrp.id]?.focus();
+      (primaryFocusRefs.current[prevGrp.id] || triggerRefs.current[prevGrp.id])?.focus();
     } else if (e.key === 'Home') {
       e.preventDefault();
-      triggerRefs.current[navGroups[0].id]?.focus();
+      const firstGrp = navGroups[0];
+      (primaryFocusRefs.current[firstGrp.id] || triggerRefs.current[firstGrp.id])?.focus();
     } else if (e.key === 'End') {
       e.preventDefault();
-      triggerRefs.current[navGroups[navGroups.length - 1].id]?.focus();
+      const lastGrp = navGroups[navGroups.length - 1];
+      (primaryFocusRefs.current[lastGrp.id] || triggerRefs.current[lastGrp.id])?.focus();
     } else if (e.key === 'ArrowDown' && grp.items.length > 0) {
       e.preventDefault();
+      clearHoverTimers();
+      focusFirstCardOnOpenRef.current = true;
       setOpenGroupId(grp.id);
     }
   };
@@ -211,15 +305,22 @@ export function Navbar({ locale }: NavbarProps) {
   const activeDesktopGroup = navGroups.find((g) => g.id === openGroupId) || null;
   const activeItems = activeDesktopGroup?.items || [];
   const desktopGridCols =
-    activeItems.length >= 4
-      ? 'grid-cols-2 xl:grid-cols-4'
-      : activeItems.length === 3
-      ? 'grid-cols-2 lg:grid-cols-3'
-      : 'grid-cols-2';
+    activeItems.length >= 4 ? 'grid-cols-3 xl:grid-cols-4' : 'grid-cols-3';
 
   const getText = (obj?: { id?: string; en?: string }): string => {
     if (!obj) return '';
     return (isEn ? obj.en || obj.id : obj.id || obj.en) || '';
+  };
+
+  const getExploreLabel = (grp: NavGroupItem): string => {
+    const groupTitle = getText(grp.label);
+    const customLabel = getText(grp.viewAllLabel).trim();
+    const isGenericDefault =
+      !customLabel ||
+      customLabel.toLowerCase() === 'view all' ||
+      customLabel.toLowerCase() === 'lihat semua';
+    if (!isGenericDefault) return customLabel;
+    return isEn ? `Explore ${groupTitle}` : `Jelajahi ${groupTitle}`;
   };
 
   return (
@@ -228,12 +329,13 @@ export function Navbar({ locale }: NavbarProps) {
       className="sticky top-0 z-50 w-full h-[72px] flex items-center bg-surface border-b border-hairline"
     >
       <Container className="w-full">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-3">
           {/* Logo & Brand Identity */}
           <Link
             href={`/${locale}/`}
-            className="flex items-center gap-3 group focus-visible:rounded flex-shrink-0 min-h-[44px]"
+            className="flex items-center gap-2.5 sm:gap-3 group focus-visible:rounded flex-shrink-0 min-h-[44px]"
             onClick={() => {
+              clearHoverTimers();
               setOpenGroupId(null);
               setMobileMenuOpen(false);
             }}
@@ -248,7 +350,7 @@ export function Navbar({ locale }: NavbarProps) {
                 priority
               />
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0">
               <span className="font-serif font-normal text-base sm:text-[17px] text-ink tracking-tight leading-tight group-hover:text-unram-600">
                 {t('brandName')}
               </span>
@@ -261,27 +363,28 @@ export function Navbar({ locale }: NavbarProps) {
           {/* Desktop Navigation Triggers */}
           <nav
             aria-label={isEn ? 'Main Navigation' : 'Navigasi Utama'}
-            className="hidden lg:flex items-center gap-1"
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1"
           >
             {navGroups.map((grp, idx) => {
               const label = getText(grp.label);
               const isOpen = openGroupId === grp.id;
               const active = isGroupActive(grp);
               const panelId = `nav-panel-${grp.id}`;
+              const parentHref = resolveInternalHref(grp.viewAllHref, locale);
 
               if (grp.items.length === 0) {
-                const directHref = resolveInternalHref(grp.viewAllHref, locale);
                 return (
                   <Link
                     key={grp.id}
                     ref={(el) => {
                       triggerRefs.current[grp.id] = el;
+                      primaryFocusRefs.current[grp.id] = el;
                     }}
-                    href={directHref}
+                    href={parentHref}
                     aria-current={active ? 'page' : undefined}
-                    onKeyDown={(e) => handleTriggerKeyDown(e, idx, grp)}
+                    onKeyDown={(e) => handleGroupKeyDown(e, idx, grp)}
                     className={cn(
-                      'inline-flex items-center px-3 py-2 min-h-[44px] text-sm rounded-[4px]',
+                      'inline-flex items-center px-2.5 xl:px-3 py-2 min-h-[44px] text-sm rounded-[4px] whitespace-nowrap',
                       active
                         ? 'text-unram-600 font-semibold underline underline-offset-4 decoration-2 decoration-unram-600'
                         : 'text-ink hover:text-unram-600 hover:bg-unram-50 font-medium'
@@ -293,33 +396,64 @@ export function Navbar({ locale }: NavbarProps) {
               }
 
               return (
-                <button
+                <div
                   key={grp.id}
-                  ref={(el) => {
-                    triggerRefs.current[grp.id] = el;
-                  }}
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => setOpenGroupId(isOpen ? null : grp.id)}
-                  onKeyDown={(e) => handleTriggerKeyDown(e, idx, grp)}
+                  onMouseEnter={() => scheduleOpenGroup(grp.id)}
+                  onMouseLeave={scheduleClosePanel}
                   className={cn(
-                    'inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-sm rounded-[4px] whitespace-nowrap',
-                    isOpen
-                      ? 'bg-unram-50 text-unram-600 font-semibold'
-                      : active
-                      ? 'text-unram-600 font-semibold underline underline-offset-4 decoration-2 decoration-unram-600'
-                      : 'text-ink hover:text-unram-600 hover:bg-unram-50 font-medium'
+                    'inline-flex items-center rounded-[4px]',
+                    isOpen && 'bg-unram-50'
                   )}
                 >
-                  <span>{label}</span>
-                  {isOpen ? (
-                    <ChevronUp className="w-4 h-4 text-unram-600" strokeWidth={1.5} aria-hidden="true" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-ink-soft" strokeWidth={1.5} aria-hidden="true" />
-                  )}
-                </button>
+                  <Link
+                    ref={(el) => {
+                      primaryFocusRefs.current[grp.id] = el;
+                    }}
+                    href={parentHref}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => {
+                      clearHoverTimers();
+                      setOpenGroupId(null);
+                    }}
+                    onKeyDown={(e) => handleGroupKeyDown(e, idx, grp)}
+                    className={cn(
+                      'inline-flex items-center pl-2.5 pr-1 xl:pl-3 xl:pr-1.5 py-2 min-h-[44px] text-sm rounded-l-[4px] whitespace-nowrap',
+                      isOpen || active
+                        ? 'text-unram-600 font-semibold'
+                        : 'text-ink hover:text-unram-600 font-medium',
+                      active && !isOpen && 'underline underline-offset-4 decoration-2 decoration-unram-600'
+                    )}
+                  >
+                    {label}
+                  </Link>
+
+                  <button
+                    ref={(el) => {
+                      triggerRefs.current[grp.id] = el;
+                    }}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    aria-label={isEn ? `Open ${label} submenu` : `Buka submenu ${label}`}
+                    onClick={() => {
+                      clearHoverTimers();
+                      setOpenGroupId(isOpen ? null : grp.id);
+                    }}
+                    onKeyDown={(e) => handleGroupKeyDown(e, idx, grp)}
+                    className={cn(
+                      'inline-flex items-center justify-center min-w-[28px] px-1 min-h-[44px] rounded-r-[4px]',
+                      isOpen
+                        ? 'text-unram-600 bg-unram-50'
+                        : 'text-ink-soft hover:text-unram-600 hover:bg-unram-50'
+                    )}
+                  >
+                    {isOpen ? (
+                      <ChevronUp className="w-4 h-4 text-unram-600" strokeWidth={1.5} aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               );
             })}
           </nav>
@@ -341,17 +475,20 @@ export function Navbar({ locale }: NavbarProps) {
         </div>
       </Container>
 
-      {/* Desktop Card Panel (Instant Open/Close, 2–4 Columns) */}
+      {/* Desktop Card Panel Anchored Directly Beneath Sticky Header (top-full, white surface, no shadow) */}
       {activeDesktopGroup && activeItems.length > 0 && (
         <div
           id={`nav-panel-${activeDesktopGroup.id}`}
           role="region"
           aria-label={getText(activeDesktopGroup.label)}
-          className="hidden lg:block fixed inset-x-0 top-[72px] z-40 bg-paper border-b border-hairline shadow-subtle"
+          onMouseEnter={cancelClosePanel}
+          onMouseLeave={scheduleClosePanel}
+          style={{ maxHeight: panelMaxHeight ? `${panelMaxHeight}px` : 'calc(100vh - 72px)' }}
+          className="hidden lg:block absolute inset-x-0 top-full z-40 bg-surface border-b border-hairline overflow-y-auto"
         >
           <Container className="py-6">
             <div className={cn('grid gap-4', desktopGridCols)}>
-              {activeItems.map((item) => {
+              {activeItems.map((item, itemIdx) => {
                 const href = resolveInternalHref(item.href, locale);
                 const cardTitle = getText(item.title);
                 const cardDesc = getText(item.description);
@@ -360,9 +497,13 @@ export function Navbar({ locale }: NavbarProps) {
                 return (
                   <Link
                     key={item.id}
+                    ref={itemIdx === 0 ? firstPanelCardRef : undefined}
                     href={href}
                     aria-current={itemActive ? 'page' : undefined}
-                    onClick={() => setOpenGroupId(null)}
+                    onClick={() => {
+                      clearHoverTimers();
+                      setOpenGroupId(null);
+                    }}
                     className={cn(
                       'group h-full flex flex-col justify-start p-4 sm:p-5 rounded-[4px] border bg-surface',
                       itemActive
@@ -391,19 +532,16 @@ export function Navbar({ locale }: NavbarProps) {
               })}
             </div>
 
-            <div className="mt-5 pt-4 border-t border-hairline flex items-center justify-between">
-              <span className="text-sm font-medium text-ink-soft">
-                {getText(activeDesktopGroup.label)}
-              </span>
+            <div className="mt-5 pt-4 border-t border-hairline flex justify-end">
               <Link
                 href={resolveInternalHref(activeDesktopGroup.viewAllHref, locale)}
-                onClick={() => setOpenGroupId(null)}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-unram-600 hover:text-unram-700 hover:underline underline-offset-4 py-1"
+                onClick={() => {
+                  clearHoverTimers();
+                  setOpenGroupId(null);
+                }}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-unram-600 hover:text-unram-700 hover:underline underline-offset-4 py-1.5"
               >
-                <span>
-                  {getText(activeDesktopGroup.viewAllLabel) ||
-                    (isEn ? 'View all' : 'Lihat semua')}
-                </span>
+                <span>{getExploreLabel(activeDesktopGroup)}</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
               </Link>
             </div>
@@ -421,7 +559,6 @@ export function Navbar({ locale }: NavbarProps) {
           aria-label={isEn ? 'Mobile navigation menu' : 'Menu navigasi seluler'}
           className="lg:hidden fixed inset-0 z-[100] bg-paper flex flex-col"
         >
-          {/* Top Bar */}
           <div className="h-[72px] px-4 sm:px-6 bg-surface border-b border-hairline flex items-center justify-between gap-3 flex-shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <Image
@@ -450,7 +587,6 @@ export function Navbar({ locale }: NavbarProps) {
             </button>
           </div>
 
-          {/* Scrollable Accordion Groups */}
           <nav
             aria-label={isEn ? 'Mobile Menu Links' : 'Tautan Menu Seluler'}
             className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-3"
@@ -553,9 +689,7 @@ export function Navbar({ locale }: NavbarProps) {
                         onClick={() => setMobileMenuOpen(false)}
                         className="flex items-center justify-between min-h-[44px] px-3 py-2 text-sm font-semibold text-unram-600 hover:underline underline-offset-4"
                       >
-                        <span>
-                          {getText(grp.viewAllLabel) || (isEn ? 'View all' : 'Lihat semua')}
-                        </span>
+                        <span>{getExploreLabel(grp)}</span>
                         <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                       </Link>
                     </div>
@@ -565,13 +699,12 @@ export function Navbar({ locale }: NavbarProps) {
             })}
           </nav>
 
-          {/* Bottom Controls: Language Switcher + Contact Action */}
           <div className="px-4 sm:px-6 py-4 bg-surface border-t border-hairline flex items-center justify-between gap-4 flex-shrink-0">
             <LanguageSwitcher />
             <Link
               href={sectionHref(locale, 'contact')}
               onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex items-center justify-center gap-2 px-5 min-h-[48px] text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-[6px]"
+              className="inline-flex items-center justify-center gap-2 px-5 min-h-[48px] text-sm font-semibold text-ink bg-accent hover:bg-accent-hover rounded-[6px]"
             >
               <span>{t('contactBtn')}</span>
               <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
