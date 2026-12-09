@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { RefreshCw, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
+import { RefreshCw, CheckCircle2, AlertCircle, Clock, Info } from 'lucide-react';
 import { FormSection } from '../ui';
 import { runSupabaseDiagnostics, DiagnosticItem } from '@/lib/supabase';
 
@@ -48,7 +48,7 @@ export function DiagnosticsSection() {
           {items.map((item) => {
             const isSuccess = item.status === 'success';
             const isFailure = item.status === 'failure';
-            const isPending = item.status === 'pending';
+            const isInfo = item.status === 'info';
 
             return (
               <div
@@ -60,6 +60,8 @@ export function DiagnosticsSection() {
                     <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                   ) : isFailure ? (
                     <AlertCircle className="w-5 h-5 text-rose-600" />
+                  ) : isInfo ? (
+                    <Info className="w-5 h-5 text-slate-600" />
                   ) : (
                     <Clock className="w-5 h-5 text-amber-500" />
                   )}
@@ -74,6 +76,8 @@ export function DiagnosticsSection() {
                           ? 'bg-emerald-100 text-emerald-800'
                           : isFailure
                           ? 'bg-rose-100 text-rose-800'
+                          : isInfo
+                          ? 'bg-slate-200 text-slate-700'
                           : 'bg-amber-100 text-amber-800'
                       }`}
                     >

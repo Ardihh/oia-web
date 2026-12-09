@@ -869,8 +869,21 @@ export async function restoreSiteContentHistory(
 export interface DiagnosticItem {
   id: string;
   name: string;
-  status: 'pending' | 'success' | 'failure';
+  status: 'pending' | 'success' | 'failure' | 'info';
   details: string;
+}
+
+// Valid 1x1 transparent RGBA PNG used by storage write/delete diagnostics
+const DIAGNOSTIC_PNG_BASE64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+function createDiagnosticPngBlob(): Blob {
+  const binary = atob(DIAGNOSTIC_PNG_BASE64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: 'image/png' });
 }
 
 export async function runSupabaseDiagnostics(): Promise<DiagnosticItem[]> {
@@ -895,7 +908,7 @@ export async function runSupabaseDiagnostics(): Promise<DiagnosticItem[]> {
     details: `Tersambung ke ${SUPABASE_URL}`,
   });
 
-  // 2. Tables check
+  // 2. Legacy Tables check (informational only; live editing uses site_content & news_articles)
   try {
     const { error: draftErr } = await supabase.from('site_content_draft').select('id').limit(1);
     const { error: pubErr } = await supabase.from('site_content_published').select('id').limit(1);
@@ -905,24 +918,25 @@ export async function runSupabaseDiagnostics(): Promise<DiagnosticItem[]> {
     if (draftErr || pubErr || verErr || usrErr) {
       results.push({
         id: 'tables',
-        name: 'Ketersediaan Tabel Database (Legacy)',
-        status: 'failure',
-        details: `Tabel belum lengkap atau RLS memblokir: ${draftErr?.message || pubErr?.message || verErr?.message || usrErr?.message}`,
+        name: 'Ketersediaan Tabel Database (Legacy, tidak dipakai lagi)',
+        status: 'info',
+        details: `Catatan informasi (tidak dipakai lagi untuk tayangan publik): ${draftErr?.message || pubErr?.message || verErr?.message || usrErr?.message}`,
       });
     } else {
       results.push({
         id: 'tables',
-        name: 'Ketersediaan Tabel Database (Legacy)',
-        status: 'success',
-        details: 'Tabel site_content_draft, site_content_published, site_content_versions, dan admin_users aktif.',
+        name: 'Ketersediaan Tabel Database (Legacy, tidak dipakai lagi)',
+        status: 'info',
+        details:
+          'Tabel legacy (site_content_draft, site_content_published, site_content_versions) masih tersimpan sebagai arsip dan tidak dipakai lagi; tayangan live membaca site_content & news_articles.',
       });
     }
   } catch (e: any) {
     results.push({
       id: 'tables',
-      name: 'Ketersediaan Tabel Database (Legacy)',
-      status: 'failure',
-      details: e?.message || 'Gagal memeriksa tabel',
+      name: 'Ketersediaan Tabel Database (Legacy, tidak dipakai lagi)',
+      status: 'info',
+      details: `Catatan informasi tabel legacy: ${e?.message || 'tidak tersedia'}`,
     });
   }
 
@@ -956,35 +970,45 @@ export async function runSupabaseDiagnostics(): Promise<DiagnosticItem[]> {
     });
   }
 
-  // 3. Published Row Check
+  // 3. Live Content Row Check (site_content)
   try {
-    const { data: pubData } = await supabase
-      .from('site_content_published')
-      .select('published_at')
+    const { data: liveData, error: liveErr } = await supabase
+      .from('site_content')
+      .select('version, updated_at')
       .eq('id', 'main')
       .maybeSingle();
 
-    if (pubData) {
+    if (liveErr) {
       results.push({
         id: 'pub_row',
-        name: 'Konten Terpublikasi (Live)',
+        name: 'Konten Langsung (site_content)',
+        status: 'failure',
+        details: `Gagal membaca baris utama site_content: ${liveErr.message}`,
+      });
+    } else if (liveData) {
+      const updatedLabel = liveData.updated_at
+        ? new Date(liveData.updated_at).toLocaleString('id-ID')
+        : '-';
+      results.push({
+        id: 'pub_row',
+        name: 'Konten Langsung (site_content)',
         status: 'success',
-        details: `Tersedia. Terakhir dipublikasikan: ${new Date(pubData.published_at).toLocaleString('id-ID')}`,
+        details: `Aktif — Versi ${liveData.version ?? 1}, terakhir diperbarui: ${updatedLabel}`,
       });
     } else {
       results.push({
         id: 'pub_row',
-        name: 'Konten Terpublikasi (Live)',
+        name: 'Konten Langsung (site_content)',
         status: 'pending',
-        details: 'Belum ada konten yang dipublikasikan. Klik "Publikasikan" atau "Terbitkan Konten Awal".',
+        details: 'Baris utama (id=main) belum tersedia di tabel site_content.',
       });
     }
   } catch (e: any) {
     results.push({
       id: 'pub_row',
-      name: 'Konten Terpublikasi (Live)',
+      name: 'Konten Langsung (site_content)',
       status: 'failure',
-      details: e?.message || 'Gagal memeriksa konten publikasi',
+      details: e?.message || 'Gagal memeriksa konten langsung',
     });
   }
 
@@ -1008,23 +1032,22 @@ export async function runSupabaseDiagnostics(): Promise<DiagnosticItem[]> {
     });
   }
 
-  // 5. Storage bucket check
+  // 5. Storage bucket check (list objects under 'site-media', allowed by "Public read site media" policy)
   try {
-    const { data: buckets, error: bErr } = await supabase.storage.listBuckets();
-    const hasMedia = buckets?.some((b) => b.id === 'site-media' || b.name === 'site-media');
-    if (bErr || !hasMedia) {
+    const { error: bErr } = await supabase.storage.from('site-media').list('', { limit: 1 });
+    if (bErr) {
       results.push({
         id: 'storage',
         name: 'Akses Bucket Storage site-media',
         status: 'failure',
-        details: `Bucket site-media tidak ditemukan atau izin ditolak: ${bErr?.message || 'Bucket hilang'}`,
+        details: `Gagal mengakses bucket site-media: ${bErr.message}`,
       });
     } else {
       results.push({
         id: 'storage',
         name: 'Akses Bucket Storage site-media',
         status: 'success',
-        details: 'Bucket site-media aktif dan terhubung (Maks. 10 MB).',
+        details: 'Bucket site-media aktif dan terhubung (izin baca objek terpenuhi).',
       });
     }
   } catch (e: any) {
@@ -1036,26 +1059,37 @@ export async function runSupabaseDiagnostics(): Promise<DiagnosticItem[]> {
     });
   }
 
-  // 6. Upload-then-delete small test
+  // 6. Upload-then-delete small test (valid 1x1 PNG)
   try {
-    const testBlob = new Blob(['unram-test-' + Date.now()], { type: 'text/plain' });
-    const testPath = `diagnostics/test-${Date.now()}.txt`;
-    const { error: upErr } = await supabase.storage.from('site-media').upload(testPath, testBlob);
+    const testBlob = createDiagnosticPngBlob();
+    const testPath = `diagnostics/test-${Date.now()}.png`;
+    const { error: upErr } = await supabase.storage
+      .from('site-media')
+      .upload(testPath, testBlob, { contentType: 'image/png' });
     if (upErr) {
       results.push({
         id: 'storage_rw',
         name: 'Uji Unggah & Hapus Berkas Storage',
         status: 'failure',
-        details: `Gagal mengunggah berkas uji: ${upErr.message}`,
+        details: `Gagal mengunggah berkas uji PNG: ${upErr.message}`,
       });
     } else {
-      await supabase.storage.from('site-media').remove([testPath]);
-      results.push({
-        id: 'storage_rw',
-        name: 'Uji Unggah & Hapus Berkas Storage',
-        status: 'success',
-        details: 'Berhasil mengunggah dan menghapus berkas uji di bucket site-media.',
-      });
+      const { error: rmErr } = await supabase.storage.from('site-media').remove([testPath]);
+      if (rmErr) {
+        results.push({
+          id: 'storage_rw',
+          name: 'Uji Unggah & Hapus Berkas Storage',
+          status: 'failure',
+          details: `Unggah PNG berhasil (${testPath}), tetapi gagal menghapus berkas uji: ${rmErr.message}`,
+        });
+      } else {
+        results.push({
+          id: 'storage_rw',
+          name: 'Uji Unggah & Hapus Berkas Storage',
+          status: 'success',
+          details: `Berhasil mengunggah dan menghapus berkas PNG uji (${testPath}) di bucket site-media.`,
+        });
+      }
     }
   } catch (e: any) {
     results.push({
