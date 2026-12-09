@@ -20,10 +20,10 @@ import {
   User,
   SlidersHorizontal,
   X,
-  Loader2,
   Check,
 } from 'lucide-react';
 import { NewsArticle } from '@/context/ContentContext';
+import { useAdminSave } from '@/context/AdminSaveContext';
 import { TiptapEditor } from './TiptapEditor';
 import {
   translateText,
@@ -100,6 +100,25 @@ export function ArticleEditor({
   const [showTranslateConfirm, setShowTranslateConfirm] = useState(false);
   const [showPublishConfirm, setShowPublishConfirm] = useState(false);
   const [customToast, setCustomToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+  const { setSaveStatus } = useAdminSave();
+
+  useEffect(() => {
+    if (isSaving) {
+      setSaveStatus('saving');
+    } else if (customToast?.type === 'error') {
+      setSaveStatus('error', customToast.message);
+    } else if (hasUnsavedChanges) {
+      setSaveStatus('dirty');
+    } else {
+      setSaveStatus('saved');
+    }
+  }, [isSaving, hasUnsavedChanges, customToast, setSaveStatus]);
+
+  useEffect(() => {
+    return () => {
+      setSaveStatus('saved');
+    };
+  }, [setSaveStatus]);
 
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
     setCustomToast({ message, type });
@@ -381,7 +400,7 @@ export function ArticleEditor({
     <div className="flex-1 flex flex-col min-h-0 bg-slate-50 text-slate-800">
       {/* Toast Notification */}
       {customToast && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-6 right-6 z-50">
           <div
             className={`px-4 py-2.5 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2 ${
               customToast.type === 'error'
@@ -414,7 +433,7 @@ export function ArticleEditor({
                 onBack();
               }
             }}
-            className="p-2 -ml-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            className="p-2 -ml-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             title="Kembali ke Daftar Berita"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -433,9 +452,7 @@ export function ArticleEditor({
 
             <span className="text-xs text-slate-400 font-medium hidden md:inline">
               {isSaving ? (
-                <span className="flex items-center gap-1 text-slate-500">
-                  <Loader2 className="w-3 h-3 animate-spin" /> Menyimpan...
-                </span>
+                <span className="text-slate-500">Menyimpan...</span>
               ) : autosaveTime ? (
                 `Tersimpan otomatis ${autosaveTime}`
               ) : (
@@ -450,7 +467,7 @@ export function ArticleEditor({
           <button
             type="button"
             onClick={() => setEditorLang('en')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg ${
               editorLang === 'en'
                 ? 'bg-white text-unram-900 shadow-xs font-bold'
                 : 'text-slate-600 hover:text-slate-900'
@@ -467,7 +484,7 @@ export function ArticleEditor({
           <button
             type="button"
             onClick={() => setEditorLang('id')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg ${
               editorLang === 'id'
                 ? 'bg-white text-unram-900 shadow-xs font-bold'
                 : 'text-slate-600 hover:text-slate-900'
@@ -487,7 +504,7 @@ export function ArticleEditor({
           <button
             type="button"
             onClick={() => onPreview(article)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
             title="Pratinjau tampilan publik"
           >
             <Eye className="w-4 h-4 text-slate-500" />
@@ -497,7 +514,7 @@ export function ArticleEditor({
           <button
             type="button"
             onClick={() => handleManualSave(false)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
             title="Simpan sebagai draft (Ctrl+S)"
           >
             <Save className="w-4 h-4 text-slate-500" />
@@ -507,7 +524,7 @@ export function ArticleEditor({
           <button
             type="button"
             onClick={() => setShowPublishConfirm(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-unram-900 hover:bg-unram-800 text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-unram-900 hover:bg-unram-800 text-white font-bold text-xs uppercase tracking-wider shadow-sm"
             title="Terbitkan ke situs publik (Ctrl+Enter)"
           >
             <Send className="w-3.5 h-3.5" />
@@ -517,7 +534,7 @@ export function ArticleEditor({
           <button
             type="button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className={`p-2 rounded-xl border transition-colors ${
+            className={`p-2 rounded-xl border ${
               sidebarOpen
                 ? 'bg-slate-100 text-slate-900 border-slate-300'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
@@ -536,7 +553,7 @@ export function ArticleEditor({
           <div className="max-w-[720px] mx-auto space-y-8">
             {/* English-First Mode Notice */}
             {editorLang === 'en' && (
-              <div className="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/70 flex items-center justify-between gap-3 animate-in fade-in duration-150">
+              <div className="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/70 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <Sparkles className="w-4 h-4 text-unram-700 flex-shrink-0" />
                   <div className="text-[12px] text-slate-700">
@@ -548,7 +565,7 @@ export function ArticleEditor({
 
             {/* Indonesian Preview Notice */}
             {editorLang === 'id' && (
-              <div className="p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in duration-150">
+              <div className="p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-emerald-700 flex-shrink-0" />
                   <div className="text-[12px] text-emerald-950">
@@ -561,14 +578,10 @@ export function ArticleEditor({
                     type="button"
                     disabled={isTranslating}
                     onClick={() => executeFullTranslation('en', 'id')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors disabled:opacity-50 flex-shrink-0 self-end sm:self-auto shadow-xs"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs disabled:opacity-50 flex-shrink-0 self-end sm:self-auto shadow-xs"
                   >
-                    {isTranslating ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <RefreshCw className="w-3.5 h-3.5" />
-                    )}
-                    <span>Sinkronkan Ulang dari English</span>
+                    {!isTranslating && <RefreshCw className="w-3.5 h-3.5" />}
+                    <span>{isTranslating ? 'Menerjemahkan...' : 'Sinkronkan Ulang dari English'}</span>
                   </button>
                 )}
               </div>
@@ -583,12 +596,12 @@ export function ArticleEditor({
                   fill
                   priority
                   sizes="(max-width: 768px) 100vw, 720px"
-                  className="object-cover transition-transform duration-300 group-hover/cover:scale-101"
+                  className="object-cover"
                 />
 
                 {/* Upload Overlay */}
-                <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/cover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                  <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-slate-800 text-xs font-bold shadow-md hover:bg-slate-50 transition-colors">
+                <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/cover:opacity-100 flex items-center justify-center gap-3">
+                  <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-slate-800 text-xs font-bold shadow-md hover:bg-slate-50">
                     <Upload className="w-4 h-4" />
                     <span>Ganti Foto Sampul</span>
                     <input
@@ -643,11 +656,13 @@ export function ArticleEditor({
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
                   >
                     {translatingField === 'title' ? (
-                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Menerjemahkan...</span>
                     ) : (
-                      <RefreshCw className="w-3 h-3" />
+                      <>
+                        <RefreshCw className="w-3 h-3" />
+                        <span>Sinkronkan judul dari English</span>
+                      </>
                     )}
-                    <span>Sinkronkan judul dari English</span>
                   </button>
                 )}
               </div>
@@ -667,7 +682,7 @@ export function ArticleEditor({
                     slug: editorLang === 'en' ? slugify(val) : (article.slug || slugify(val)),
                   });
                 }}
-                className="w-full font-serif text-3xl sm:text-4xl text-slate-900 placeholder:text-slate-300 font-normal leading-tight focus:outline-none border-b border-transparent focus:border-slate-200 resize-none transition-colors"
+                className="w-full font-serif text-3xl sm:text-4xl text-slate-900 placeholder:text-slate-300 font-normal leading-tight focus:outline-none border-b border-transparent focus:border-slate-200 resize-none"
               />
             </div>
 
@@ -686,11 +701,13 @@ export function ArticleEditor({
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
                     >
                       {translatingField === 'summary' ? (
-                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <span>Menerjemahkan...</span>
                       ) : (
-                        <RefreshCw className="w-3 h-3" />
+                        <>
+                          <RefreshCw className="w-3 h-3" />
+                          <span>Sinkronkan dari English</span>
+                        </>
                       )}
-                      <span>Sinkronkan dari English</span>
                     </button>
                   )}
                   <span
@@ -718,7 +735,7 @@ export function ArticleEditor({
                     summary: { ...article.summary, [editorLang]: val },
                   });
                 }}
-                className="w-full text-base sm:text-lg text-slate-600 placeholder:text-slate-300 font-normal leading-relaxed focus:outline-none border-b border-transparent focus:border-slate-200 resize-none transition-colors"
+                className="w-full text-base sm:text-lg text-slate-600 placeholder:text-slate-300 font-normal leading-relaxed focus:outline-none border-b border-transparent focus:border-slate-200 resize-none"
               />
             </div>
 
@@ -739,11 +756,13 @@ export function ArticleEditor({
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
                   >
                     {translatingField === 'content' ? (
-                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Menerjemahkan...</span>
                     ) : (
-                      <RefreshCw className="w-3 h-3" />
+                      <>
+                        <RefreshCw className="w-3 h-3" />
+                        <span>Sinkronkan bodi dari English</span>
+                      </>
                     )}
-                    <span>Sinkronkan bodi dari English</span>
                   </button>
                 )}
               </div>
@@ -784,7 +803,7 @@ export function ArticleEditor({
 
         {/* Right Sidebar: Settings & Publish Checklist */}
         <aside
-          className={`w-80 border-l border-slate-200 p-6 overflow-y-auto transition-all duration-200 flex-shrink-0 fixed lg:static top-[60px] lg:top-0 right-0 bottom-0 z-40 shadow-xl lg:shadow-none bg-white lg:bg-slate-50/70 ${
+          className={`w-80 border-l border-slate-200 p-6 overflow-y-auto flex-shrink-0 fixed lg:static top-[60px] lg:top-0 right-0 bottom-0 z-40 shadow-xl lg:shadow-none bg-white lg:bg-slate-50/70 ${
             sidebarOpen ? 'block' : 'hidden'
           }`}
         >
@@ -1013,7 +1032,7 @@ export function ArticleEditor({
 
       {/* Overwrite Confirmation Dialog */}
       {showTranslateConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
             <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
               <Sparkles className="w-5 h-5" />
@@ -1032,7 +1051,7 @@ export function ArticleEditor({
               <button
                 type="button"
                 onClick={() => setShowTranslateConfirm(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -1042,7 +1061,7 @@ export function ArticleEditor({
                   const source = editorLang === 'en' ? 'id' : 'en';
                   executeFullTranslation(source, editorLang);
                 }}
-                className="px-4 py-2 rounded-xl bg-unram-900 hover:bg-unram-800 text-white text-xs font-bold transition-colors"
+                className="px-4 py-2 rounded-xl bg-unram-900 hover:bg-unram-800 text-white text-xs font-bold"
               >
                 Ya, Terjemahkan & Timpa
               </button>
@@ -1053,7 +1072,7 @@ export function ArticleEditor({
 
       {/* Publish Confirmation Dialog */}
       {showPublishConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
             <div className="w-10 h-10 rounded-full bg-unram-100 text-unram-900 flex items-center justify-center">
               <Send className="w-5 h-5" />
@@ -1093,7 +1112,7 @@ export function ArticleEditor({
               <button
                 type="button"
                 onClick={() => setShowPublishConfirm(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -1105,7 +1124,7 @@ export function ArticleEditor({
                   handleManualSave(true);
                   onBack();
                 }}
-                className="px-5 py-2 rounded-xl bg-unram-900 hover:bg-unram-800 text-white text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-40"
+                className="px-5 py-2 rounded-xl bg-unram-900 hover:bg-unram-800 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-40"
               >
                 Konfirmasi & Terbitkan
               </button>

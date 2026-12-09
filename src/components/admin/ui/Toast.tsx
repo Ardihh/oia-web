@@ -31,7 +31,7 @@ export function Toast({ toast, onClose }: ToastProps) {
   const isError = toast.type === 'error';
 
   return (
-    <div className="fixed top-5 right-5 z-[9999] max-w-sm w-full animate-in fade-in slide-in-from-top-3 duration-200">
+    <div className="fixed top-5 right-5 z-[9999] max-w-sm w-full">
       <div
         className={`p-3.5 rounded-lg border shadow-lg flex items-start gap-3 ${
           isSuccess
@@ -56,7 +56,7 @@ export function Toast({ toast, onClose }: ToastProps) {
                 toast.onUndo?.();
                 onClose();
               }}
-              className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold bg-white/10 hover:bg-white/20 text-white"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Urungkan (15 detik)</span>
@@ -67,7 +67,7 @@ export function Toast({ toast, onClose }: ToastProps) {
         <button
           type="button"
           onClick={onClose}
-          className="text-white/60 hover:text-white p-0.5 rounded transition-colors"
+          className="text-white/60 hover:text-white p-0.5 rounded"
         >
           <X className="w-4 h-4" />
         </button>

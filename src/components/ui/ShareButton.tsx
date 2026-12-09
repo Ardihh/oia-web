@@ -40,7 +40,7 @@ export function ShareButton({ title, locale }: ShareButtonProps) {
     <button
       type="button"
       onClick={handleShare}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-hairline bg-surface text-xs font-medium text-ink-soft hover:text-ink transition-colors"
+      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-[4px] border border-hairline bg-surface text-[13px] font-medium text-ink-soft hover:text-ink"
       aria-label={isEn ? 'Share article' : 'Bagikan artikel'}
     >
       {copied ? (

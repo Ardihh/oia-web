@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { FileDown, Upload, X, Loader2, FileText } from 'lucide-react';
+import { Upload, X, FileText } from 'lucide-react';
 import { uploadMedia, mediaUrl } from '@/lib/supabase';
 
 interface FileFieldProps {
@@ -58,7 +58,7 @@ export function FileField({
         <button
           type="button"
           onClick={() => setShowManualUrl(!showManualUrl)}
-          className="text-[11px] text-slate-500 hover:text-slate-800 transition-colors"
+          className="text-[11px] text-slate-500 hover:text-slate-800"
         >
           {showManualUrl ? 'Mode Unggah Berkas' : 'Input URL Manual'}
         </button>
@@ -105,14 +105,14 @@ export function FileField({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-2.5 py-1 text-xs text-slate-700 hover:bg-white border border-slate-200 rounded transition-colors"
+                  className="px-2.5 py-1 text-xs text-slate-700 hover:bg-white border border-slate-200 rounded"
                 >
                   Ganti
                 </button>
                 <button
                   type="button"
                   onClick={() => onChange('')}
-                  className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
+                  className="p-1 text-slate-400 hover:text-rose-600"
                   title="Hapus tautan berkas"
                 >
                   <X className="w-4 h-4" />
@@ -122,11 +122,10 @@ export function FileField({
           ) : (
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="max-w-md border border-dashed border-slate-300 hover:border-blue-500 hover:bg-blue-50/20 rounded-md p-3.5 flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="max-w-md border border-dashed border-slate-300 hover:border-blue-500 hover:bg-blue-50/20 rounded-md p-3.5 flex items-center justify-center gap-2 cursor-pointer"
             >
               {isUploading ? (
                 <div className="flex items-center gap-2 text-xs text-slate-600">
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
                   <span>Mengunggah dokumen...</span>
                 </div>
               ) : (

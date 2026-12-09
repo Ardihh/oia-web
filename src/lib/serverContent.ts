@@ -1,5 +1,5 @@
 import staticSnapshot from '../../public/content/site-content.json';
-import { SiteContent, NewsArticle, defaultSiteContent } from '@/context/ContentContext';
+import { SiteContent, NewsArticle, defaultSiteContent } from '@/lib/defaultContent';
 import { validateSiteContent } from '@/lib/schemaValidator';
 import { getArticleSlug } from '@/lib/newsUtils';
 
@@ -94,7 +94,7 @@ export async function getLiveNewsArticles(): Promise<NewsArticle[]> {
 
       if (res.ok) {
         const rows = await res.json();
-        if (Array.isArray(rows) && rows.length > 0) {
+        if (Array.isArray(rows)) {
           return rows.map(transformDbNewsRow);
         }
       }

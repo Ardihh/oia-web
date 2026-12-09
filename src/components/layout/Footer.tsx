@@ -8,10 +8,22 @@ import Image from 'next/image';
 import { ArrowUp, ExternalLink } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { useSiteContent } from '@/context/ContentContext';
-import { SECTIONS, sectionHref } from '@/lib/routes';
+import { SECTIONS, AUDIENCE_SLUGS, sectionHref, audienceHref } from '@/lib/routes';
 
 interface FooterProps {
   locale: string;
+}
+
+function isSafeExternalHttps(url: string | undefined | null): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed.startsWith('https://')) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' && parsed.hostname.includes('.');
+  } catch {
+    return false;
+  }
 }
 
 export function Footer({ locale }: FooterProps) {
@@ -21,21 +33,29 @@ export function Footer({ locale }: FooterProps) {
   const tCommon = useTranslations('common');
   const tContact = useTranslations('contact');
   const { content } = useSiteContent();
-  const lang = locale === 'en' ? 'en' : 'id';
-  const isHomePage = pathname === `/${locale}` || pathname === `/${locale}/` || pathname === '/';
+  const isEn = locale === 'en';
+  const lang = isEn ? 'en' : 'id';
 
+  const contact = content?.contact as any;
   const addressContent =
     (lang === 'en'
-      ? content?.contact?.addressContent?.en || content?.contact?.addressContent?.id
-      : content?.contact?.addressContent?.id || content?.contact?.addressContent?.en) ||
+      ? contact?.addressContent?.en || contact?.addressContent?.id || contact?.address?.en || contact?.address?.id
+      : contact?.addressContent?.id || contact?.addressContent?.en || contact?.address?.id || contact?.address?.en) ||
     tContact('info.addressContent');
-  const emailValue = content?.contact?.emailValue || tContact('info.emailValue');
-  const phoneValue = content?.contact?.phoneValue || tContact('info.phoneValue');
+  const emailValue = contact?.emailValue || contact?.email || tContact('info.emailValue');
+  const phoneValue = contact?.phoneValue || contact?.phone || tContact('info.phoneValue');
   const hoursValue =
     (lang === 'en'
-      ? content?.contact?.hoursValue?.en || content?.contact?.hoursValue?.id
-      : content?.contact?.hoursValue?.id || content?.contact?.hoursValue?.en) ||
+      ? contact?.hoursValue?.en || contact?.hoursValue?.id || contact?.officeHours?.en || contact?.officeHours?.id
+      : contact?.hoursValue?.id || contact?.hoursValue?.en || contact?.officeHours?.id || contact?.officeHours?.en) ||
     tContact('info.hoursValue');
+
+  const socialChannels = [
+    { label: 'Instagram', href: contact?.socialInstagram },
+    { label: 'LinkedIn', href: contact?.socialLinkedin },
+    { label: 'YouTube', href: contact?.socialYoutube },
+    { label: 'WhatsApp', href: contact?.socialWhatsapp },
+  ].filter((ch) => isSafeExternalHttps(ch.href));
 
   const [isAdminPath, setIsAdminPath] = useState(false);
 
@@ -45,13 +65,12 @@ export function Footer({ locale }: FooterProps) {
     }
   }, []);
 
-  // Suppress public footer on admin pages
   if ((pathname && pathname.includes('/admin')) || isAdminPath) {
     return null;
   }
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
   };
 
   const navLinks = SECTIONS.map((sec) => ({
@@ -59,6 +78,15 @@ export function Footer({ locale }: FooterProps) {
     href: sectionHref(locale, sec.key),
     label: tNav(`links.${sec.navKey}`),
   }));
+
+  const audienceItems = Array.isArray(content?.audiences) && content.audiences.length > 0
+    ? content.audiences
+        .filter((a) => a.enabled !== false)
+        .map((a) => ({
+          slug: a.slug,
+          label: (isEn ? a.title?.en || a.title?.id : a.title?.id || a.title?.en) || a.slug,
+        }))
+    : AUDIENCE_SLUGS.map((slug) => ({ slug, label: slug }));
 
   const externalLinks = [
     { href: 'https://unram.ac.id', label: t('unramMainSite') },
@@ -68,11 +96,11 @@ export function Footer({ locale }: FooterProps) {
   ];
 
   return (
-    <footer className="bg-unram-950 text-blue-200/80 pt-16 pb-12 border-t border-unram-900">
+    <footer className="bg-unram-950 text-blue-100 pt-14 pb-10 border-t border-unram-900">
       <Container>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-unram-900/80">
-          {/* Brand & Narrative Column */}
-          <div className="lg:col-span-5 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-unram-900">
+          {/* Brand, Narrative & Social Links */}
+          <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 flex items-center justify-center flex-shrink-0">
                 <Image
@@ -84,31 +112,53 @@ export function Footer({ locale }: FooterProps) {
                 />
               </div>
               <div>
-                <h3 className="font-serif font-normal text-paper text-base leading-tight">
+                <h2 className="font-serif font-normal text-paper text-base leading-tight">
                   {t('aboutTitle')}
-                </h3>
-                <p className="text-xs text-blue-300 font-medium uppercase tracking-[0.12em]">
+                </h2>
+                <p className="text-[13px] text-blue-200 font-medium tracking-wide">
                   {tCommon('unramName')}
                 </p>
               </div>
             </div>
 
-            <p className="text-sm text-blue-200/75 leading-[1.65] max-w-md">
+            <p className="text-sm text-blue-200 leading-[1.6] max-w-md">
               {t('aboutDesc')}
             </p>
+
+            {socialChannels.length > 0 && (
+              <div className="pt-2">
+                <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-blue-200 mb-2">
+                  {isEn ? 'Official Channels' : 'Kanal Resmi'}
+                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                  {socialChannels.map((ch) => (
+                    <a
+                      key={ch.label}
+                      href={ch.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 py-1 text-paper hover:underline underline-offset-4"
+                    >
+                      <span>{ch.label}</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-blue-200" strokeWidth={1.5} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Quick Links Column */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-[12px] font-medium uppercase tracking-[0.12em] text-paper">
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-paper">
               {t('quickLinksTitle')}
-            </h4>
-            <ul className="space-y-2 text-xs">
+            </h2>
+            <ul className="space-y-1.5 text-sm">
               {navLinks.map((link) => (
                 <li key={link.key}>
                   <Link
                     href={link.href}
-                    className="text-blue-300/80 hover:text-paper hover:underline underline-offset-4 transition-colors"
+                    className="inline-block py-1 text-blue-200 hover:text-paper hover:underline underline-offset-4"
                   >
                     {link.label}
                   </Link>
@@ -117,68 +167,80 @@ export function Footer({ locale }: FooterProps) {
             </ul>
           </div>
 
-          {/* Institutional Portals Column */}
-          <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-[12px] font-medium uppercase tracking-[0.12em] text-paper">
-              {t('unramLinksTitle')}
-            </h4>
-            <ul className="space-y-2 text-xs">
-              {externalLinks.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-blue-300/80 hover:text-paper transition-colors"
-                  >
-                    <span>{link.label}</span>
-                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
+          {/* Audience Pathways + Related Sites Column */}
+          <div className="lg:col-span-3 space-y-5">
+            <div className="space-y-2.5">
+              <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-paper">
+                {isEn ? 'Pathways' : 'Jalur Layanan'}
+              </h2>
+              <ul className="space-y-1.5 text-sm">
+                {audienceItems.map((aud) => (
+                  <li key={aud.slug}>
+                    <Link
+                      href={audienceHref(locale, aud.slug)}
+                      className="inline-block py-1 text-blue-200 hover:text-paper hover:underline underline-offset-4"
+                    >
+                      {aud.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="space-y-2.5 pt-2 border-t border-unram-900">
+              <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-paper">
+                {t('unramLinksTitle')}
+              </h2>
+              <ul className="space-y-1.5 text-sm">
+                {externalLinks.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 py-1 text-blue-200 hover:text-paper hover:underline underline-offset-4"
+                    >
+                      <span>{link.label}</span>
+                      <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          {/* Direct Address Column */}
+          {/* Direct Address, Contact & Office Hours Column */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-[12px] font-medium uppercase tracking-[0.12em] text-paper">
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-paper">
               {tNav('links.contact')}
-            </h4>
-            <div className="space-y-2 text-xs leading-relaxed text-blue-200/75">
+            </h2>
+            <div className="space-y-2.5 text-sm leading-relaxed text-blue-200">
               <p>{addressContent}</p>
               <p>
                 <a
                   href={`mailto:${emailValue}`}
-                  className="text-paper hover:underline underline-offset-4"
+                  className="text-paper hover:underline underline-offset-4 font-medium"
                 >
                   {emailValue}
                 </a>
               </p>
               <p>{phoneValue}</p>
-              <p className="text-blue-300/60 pt-1">{hoursValue}</p>
+              <p className="text-blue-200/90 pt-1">{hoursValue}</p>
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright & Navigation */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-blue-300/60">
+        {/* Bottom Bar: Copyright & Back to Top (No public admin/login link) */}
+        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-blue-200">
           <p>{t('copyright')}</p>
-          <div className="flex items-center gap-6">
-            <a
-              href={`/${locale}/admin/`}
-              className="hover:text-paper transition-colors"
-            >
-              {locale === 'en' ? 'Admin Portal' : 'Portal Admin'}
-            </a>
-            <button
-              type="button"
-              onClick={scrollToTop}
-              className="inline-flex items-center gap-1.5 hover:text-paper transition-colors cursor-pointer"
-            >
-              <span>{tCommon('backToTop')}</span>
-              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-1.5 min-h-[44px] py-1 text-blue-100 hover:text-paper hover:underline underline-offset-4 cursor-pointer"
+          >
+            <span>{tCommon('backToTop')}</span>
+            <ArrowUp className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+          </button>
         </div>
       </Container>
     </footer>

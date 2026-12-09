@@ -6,6 +6,7 @@ import { AdminShell } from '@/components/admin/shell/AdminShell';
 import { AdminTab } from '@/components/admin/shell/AdminSidebar';
 import { ToastMessage } from '@/components/admin/ui/Toast';
 import {
+  OverviewSection,
   HeroSection,
   AboutSection,
   ServicesSection,
@@ -18,16 +19,19 @@ import {
   HistorySection,
   DiagnosticsSection,
   BackupSection,
+  QuickLinksSection,
+  AudiencesSection,
+  NavigationSection,
 } from '@/components/admin/sections';
 import { useSiteContent, defaultSiteContent, SiteContent } from '@/context/ContentContext';
 import { getLiveContent } from '@/lib/supabase';
-import { Loader2 } from 'lucide-react';
 
 export default function AdminPage() {
   const locale = useLocale();
   const { content: contextContent } = useSiteContent();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('news');
+  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [newArticleSignal, setNewArticleSignal] = useState<number>(0);
   const [content, setContent] = useState<SiteContent>(contextContent || defaultSiteContent);
   const [version, setVersion] = useState<number>(1);
   const [loading, setLoading] = useState(true);
@@ -62,8 +66,11 @@ export default function AdminPage() {
     loadLatestContent();
   }, [loadLatestContent]);
 
-  const handleSavedVersion = (newVersion: number) => {
+  const handleSavedVersion = (newVersion: number, sectionKey?: keyof SiteContent, updatedData?: any) => {
     setVersion(newVersion);
+    if (sectionKey && updatedData !== undefined) {
+      setContent((prev) => ({ ...prev, [sectionKey]: updatedData }));
+    }
   };
 
   return (
@@ -76,16 +83,55 @@ export default function AdminPage() {
     >
       {loading && (
         <div className="flex items-center gap-2 mb-4 p-3 bg-blue-50 border border-blue-100 rounded-md text-xs text-blue-700">
-          <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
           <span>Memuat data konten terbaru dari server...</span>
         </div>
+      )}
+
+      {activeTab === 'overview' && (
+        <OverviewSection
+          locale={locale}
+          news={content.news || []}
+          onNavigate={(tab) => setActiveTab(tab)}
+          onWriteNews={() => {
+            setNewArticleSignal((n) => n + 1);
+            setActiveTab('news');
+          }}
+        />
       )}
 
       {activeTab === 'hero' && (
         <HeroSection
           initialData={content.hero}
           version={version}
-          onSaved={handleSavedVersion}
+          onSaved={(v, d) => handleSavedVersion(v, 'hero', d)}
+          showToast={showToast}
+        />
+      )}
+
+      {activeTab === 'quickLinks' && (
+        <QuickLinksSection
+          initialData={content.quickLinks}
+          version={version}
+          onSaved={(v, d) => handleSavedVersion(v, 'quickLinks', d)}
+          showToast={showToast}
+        />
+      )}
+
+      {activeTab === 'audiences' && (
+        <AudiencesSection
+          initialData={content.audiences}
+          faqItems={content.faq?.items}
+          version={version}
+          onSaved={(v, d) => handleSavedVersion(v, 'audiences', d)}
+          showToast={showToast}
+        />
+      )}
+
+      {activeTab === 'navigation' && (
+        <NavigationSection
+          initialData={content.navigation}
+          version={version}
+          onSaved={(v, d) => handleSavedVersion(v, 'navigation', d)}
           showToast={showToast}
         />
       )}
@@ -112,7 +158,7 @@ export default function AdminPage() {
         <StatsSection
           initialData={content.stats}
           version={version}
-          onSaved={handleSavedVersion}
+          onSaved={(v, d) => handleSavedVersion(v, 'stats', d)}
           showToast={showToast}
         />
       )}
@@ -139,7 +185,7 @@ export default function AdminPage() {
         <ContactSection
           initialData={content.contact}
           version={version}
-          onSaved={handleSavedVersion}
+          onSaved={(v, d) => handleSavedVersion(v, 'contact', d)}
           showToast={showToast}
         />
       )}
@@ -156,6 +202,8 @@ export default function AdminPage() {
       {activeTab === 'news' && (
         <NewsSection
           initialNews={content.news}
+          openNewSignal={newArticleSignal}
+          onArticlesChange={(articles) => setContent((prev) => ({ ...prev, news: articles }))}
           showToast={showToast}
         />
       )}

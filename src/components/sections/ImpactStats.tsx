@@ -1,10 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { motion } from 'motion/react';
 import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
+import { isPlaceholderStat } from '@/components/sections/HomeStats';
 import { useSiteContent } from '@/context/ContentContext';
 
 interface ImpactStatsProps {
@@ -20,22 +20,24 @@ export function ImpactStats({ locale }: ImpactStatsProps) {
   const kicker = statsConfig?.kicker?.[lang] || t('kicker');
   const title = statsConfig?.title?.[lang] || t('title');
   const subtitle = statsConfig?.subtitle?.[lang] || t('subtitle');
-  const statItems = Array.isArray(statsConfig?.items) ? statsConfig.items : [];
+  const rawStatItems = Array.isArray(statsConfig?.items) ? statsConfig.items : [];
+  const statItems = rawStatItems.filter((item) => !isPlaceholderStat(item));
 
   return (
     <section
       id="stats"
       aria-label="Impact Statistics"
-      className="py-20 lg:py-28 bg-unram-950 text-paper border-b border-unram-900"
+      className="py-12 lg:py-16 bg-unram-950 text-paper border-b border-unram-900"
     >
       <Container>
-        {/* Section Heading (Light on Dark per DESIGN.md) */}
+        {/* Section Heading */}
         <SectionHeading
+          as="h1"
           kicker={`04 — ${kicker}`}
           title={title}
           subtitle={subtitle}
           light
-          className="mb-14 lg:mb-16"
+          className="mb-10"
         />
 
         {/* Four Columns Separated by Vertical Hairlines, No Icons, No Cards (DESIGN.md) */}
@@ -45,33 +47,28 @@ export function ImpactStats({ locale }: ImpactStatsProps) {
             const desc = stat.desc?.[lang] || stat.desc?.id || '';
 
             return (
-              <motion.div
+              <div
                 key={stat.id || index}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-20px' }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
                 className="py-8 sm:py-10 px-6 sm:px-8 text-left flex flex-col justify-start"
               >
-                {/* Newsreader Numeral Count-Up Animation */}
+                {/* Static Newsreader Numeral */}
                 <div className="font-serif text-4xl sm:text-5xl lg:text-[56px] font-normal text-paper tabular-nums leading-none tracking-tight">
                   <AnimatedCounter
                     value={stat.value}
                     suffix={stat.suffix}
-                    duration={1.5}
                   />
                 </div>
 
                 {/* Small Label (Instrument Sans 500) */}
-                <h3 className="font-sans font-medium text-sm sm:text-base text-blue-100 mt-4 leading-snug">
+                <h2 className="font-sans font-medium text-sm sm:text-base text-blue-100 mt-4 leading-snug">
                   {label}
-                </h3>
+                </h2>
 
                 {/* Description */}
-                <p className="text-xs text-blue-300/80 mt-1 leading-relaxed">
+                <p className="text-sm text-blue-200 mt-1 leading-relaxed">
                   {desc}
                 </p>
-              </motion.div>
+              </div>
             );
           })}
         </div>

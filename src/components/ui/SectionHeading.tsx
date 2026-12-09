@@ -4,6 +4,7 @@ interface SectionHeadingProps {
   kicker?: string;
   title: string;
   subtitle?: string;
+  as?: 'h1' | 'h2';
   align?: 'left' | 'center';
   light?: boolean;
   className?: string;
@@ -13,10 +14,13 @@ export function SectionHeading({
   kicker,
   title,
   subtitle,
+  as = 'h2',
   align = 'left',
   light = false,
   className,
 }: SectionHeadingProps) {
+  const HeadingTag = as;
+
   return (
     <div
       className={cn(
@@ -28,26 +32,26 @@ export function SectionHeading({
       {kicker && (
         <p
           className={cn(
-            'text-[12px] sm:text-[13px] font-medium uppercase tracking-[0.12em] mb-3',
-            light ? 'text-blue-300' : 'text-ink-soft'
+            'text-[13px] font-medium uppercase tracking-[0.12em] mb-2',
+            light ? 'text-blue-200' : 'text-ink-soft'
           )}
         >
           {kicker}
         </p>
       )}
-      <h2
+      <HeadingTag
         className={cn(
-          'font-serif text-3xl sm:text-4xl lg:text-[42px] font-normal leading-[1.15] tracking-[-0.02em]',
+          'font-serif text-3xl sm:text-4xl lg:text-[40px] font-normal leading-[1.15] tracking-[-0.02em]',
           light ? 'text-paper' : 'text-ink'
         )}
       >
         {title}
-      </h2>
+      </HeadingTag>
       {subtitle && (
         <p
           className={cn(
-            'mt-4 text-base sm:text-lg leading-[1.65] max-w-[64ch]',
-            light ? 'text-blue-200/90' : 'text-ink-soft'
+            'mt-3 text-sm sm:text-base leading-[1.6] max-w-[68ch] line-clamp-2',
+            light ? 'text-blue-200' : 'text-ink-soft'
           )}
         >
           {subtitle}
@@ -56,4 +60,3 @@ export function SectionHeading({
     </div>
   );
 }
-

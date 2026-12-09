@@ -7,7 +7,7 @@ import { StatItem } from '@/context/ContentContext';
 interface StatsSectionProps {
   initialData: any;
   version: number;
-  onSaved: (newVersion: number) => void;
+  onSaved: (newVersion: number, updatedData?: any) => void;
   showToast: (msg: string, onUndo?: () => void) => void;
 }
 
@@ -73,7 +73,7 @@ export function StatsSection({
     if (res.success) {
       setSavedSnapshot(data);
       setIsDirty(false);
-      onSaved(res.version || version + 1);
+      onSaved(res.version || version + 1, data);
 
       showToast('Seksi Statistik Dampak tersimpan dan langsung tayang.', async () => {
         await saveLiveSection('stats', previousSnapshot);
@@ -128,7 +128,7 @@ export function StatsSection({
           <button
             type="button"
             onClick={handleAddItem}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Tambah Metrik</span>
@@ -146,7 +146,7 @@ export function StatsSection({
                 <button
                   type="button"
                   onClick={() => handleRemoveItem(idx)}
-                  className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
+                  className="p-1 text-slate-400 hover:text-rose-600"
                   title="Hapus Metrik"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -191,6 +191,16 @@ export function StatsSection({
                 value={item.desc || { id: '', en: '' }}
                 onChange={(val) => handleItemChange(idx, 'desc', val)}
               />
+
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={Boolean(item.isPlaceholder)}
+                  onChange={(e) => handleItemChange(idx, 'isPlaceholder', e.target.checked)}
+                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                />
+                <span>Tandai sebagai placeholder (sembunyikan di beranda publik)</span>
+              </label>
             </div>
           ))}
         </div>

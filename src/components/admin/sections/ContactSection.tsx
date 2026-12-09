@@ -6,7 +6,7 @@ import { isValidGoogleMapsEmbedUrl } from '@/lib/domPurify';
 interface ContactSectionProps {
   initialData: any;
   version: number;
-  onSaved: (newVersion: number) => void;
+  onSaved: (newVersion: number, updatedData?: any) => void;
   showToast: (msg: string, onUndo?: () => void) => void;
 }
 
@@ -34,9 +34,9 @@ export function ContactSection({
     setData(updated);
     setIsDirty(JSON.stringify(updated) !== JSON.stringify(savedSnapshot));
 
-    if (field === 'googleMapsEmbed') {
+    if (field === 'mapUrl') {
       if (val && !isValidGoogleMapsEmbedUrl(val)) {
-        setMapError('URL Google Maps embed tidak valid. Harus diawali dengan https://www.google.com/maps/embed.');
+        setMapError('URL Google Maps embed tidak valid. Harus diawali dengan https://maps.google.com atau https://www.google.com/maps.');
       } else {
         setMapError(null);
       }
@@ -50,7 +50,8 @@ export function ContactSection({
   };
 
   const handleSave = async () => {
-    if (data.googleMapsEmbed && !isValidGoogleMapsEmbedUrl(data.googleMapsEmbed)) {
+    const activeMapUrl = data.mapUrl || data.googleMapsEmbed || '';
+    if (activeMapUrl && !isValidGoogleMapsEmbedUrl(activeMapUrl)) {
       alert('Tautan embed Google Maps tidak valid.');
       return;
     }
@@ -58,13 +59,23 @@ export function ContactSection({
     setIsSaving(true);
     const previousSnapshot = { ...savedSnapshot };
 
-    const res = await saveLiveSection('contact', data, version);
+    const normalizedPayload = {
+      ...data,
+      emailValue: data.emailValue || data.email || '',
+      phoneValue: data.phoneValue || data.phone || '',
+      addressContent: data.addressContent || data.address || { id: '', en: '' },
+      hoursValue: data.hoursValue || data.officeHours || { id: '', en: '' },
+      mapUrl: activeMapUrl,
+    };
+
+    const res = await saveLiveSection('contact', normalizedPayload, version);
     setIsSaving(false);
 
     if (res.success) {
-      setSavedSnapshot(data);
+      setSavedSnapshot(normalizedPayload);
+      setData(normalizedPayload);
       setIsDirty(false);
-      onSaved(res.version || version + 1);
+      onSaved(res.version || version + 1, normalizedPayload);
 
       showToast('Seksi Kontak & Peta tersimpan dan langsung tayang.', async () => {
         await saveLiveSection('contact', previousSnapshot);
@@ -78,6 +89,12 @@ export function ContactSection({
       alert(res.error || 'Gagal menyimpan seksi kontak.');
     }
   };
+
+  const emailVal = data.emailValue ?? data.email ?? '';
+  const phoneVal = data.phoneValue ?? data.phone ?? '';
+  const addressVal = data.addressContent ?? data.address ?? { id: '', en: '' };
+  const hoursVal = data.hoursValue ?? data.officeHours ?? { id: '', en: '' };
+  const mapVal = data.mapUrl ?? data.googleMapsEmbed ?? '';
 
   return (
     <div className="space-y-6">
@@ -120,9 +137,9 @@ export function ContactSection({
               Alamat Email Resmi
             </label>
             <TextInput
-              value={data.email || ''}
-              onChange={(e) => handleChange('email', e.target.value)}
-              placeholder="oia@unram.ac.id"
+              value={emailVal}
+              onChange={(e) => handleChange('emailValue', e.target.value)}
+              placeholder="io@unram.ac.id"
             />
           </div>
 
@@ -131,17 +148,17 @@ export function ContactSection({
               Nomor Telepon Kantor
             </label>
             <TextInput
-              value={data.phone || ''}
-              onChange={(e) => handleChange('phone', e.target.value)}
-              placeholder="+62 370 633007"
+              value={phoneVal}
+              onChange={(e) => handleChange('phoneValue', e.target.value)}
+              placeholder="+62 (370) 633007"
             />
           </div>
         </div>
 
         <BilingualField
           label="Alamat Fisik Kantor"
-          value={data.address || { id: '', en: '' }}
-          onChange={(val) => handleChange('address', val)}
+          value={addressVal}
+          onChange={(val) => handleChange('addressContent', val)}
           multiline
           rows={2}
           placeholderId="Gedung Rektorat Lantai 1, Jl. Majapahit No. 62, Mataram, NTB"
@@ -150,11 +167,59 @@ export function ContactSection({
 
         <BilingualField
           label="Jam Pelayanan Kantor"
-          value={data.officeHours || { id: '', en: '' }}
-          onChange={(val) => handleChange('officeHours', val)}
+          value={hoursVal}
+          onChange={(val) => handleChange('hoursValue', val)}
           placeholderId="Senin - Jumat: 08.00 - 16.00 WITA"
           placeholderEn="Monday - Friday: 08:00 AM - 04:00 PM (GMT+8)"
         />
+      </FormSection>
+
+      <FormSection
+        title="Media Sosial & Kanal Resmi"
+        description="Tautan media sosial resmi yang tampil di halaman kontak dan footer."
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              URL Instagram
+            </label>
+            <TextInput
+              value={data.socialInstagram || ''}
+              onChange={(e) => handleChange('socialInstagram', e.target.value)}
+              placeholder="https://instagram.com/..."
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              URL LinkedIn
+            </label>
+            <TextInput
+              value={data.socialLinkedin || ''}
+              onChange={(e) => handleChange('socialLinkedin', e.target.value)}
+              placeholder="https://linkedin.com/..."
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              URL YouTube
+            </label>
+            <TextInput
+              value={data.socialYoutube || ''}
+              onChange={(e) => handleChange('socialYoutube', e.target.value)}
+              placeholder="https://youtube.com/..."
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              URL WhatsApp
+            </label>
+            <TextInput
+              value={data.socialWhatsapp || ''}
+              onChange={(e) => handleChange('socialWhatsapp', e.target.value)}
+              placeholder="https://wa.me/..."
+            />
+          </div>
+        </div>
       </FormSection>
 
       <FormSection
@@ -166,24 +231,24 @@ export function ContactSection({
             Google Maps Embed URL
           </label>
           <TextInput
-            value={data.googleMapsEmbed || ''}
-            onChange={(e) => handleChange('googleMapsEmbed', e.target.value)}
-            placeholder="https://www.google.com/maps/embed?pb=..."
+            value={mapVal}
+            onChange={(e) => handleChange('mapUrl', e.target.value)}
+            placeholder="https://maps.google.com/maps?q=..."
             error={Boolean(mapError)}
           />
           {mapError ? (
             <p className="text-[11px] text-rose-600 mt-1">{mapError}</p>
           ) : (
             <p className="text-[11px] text-slate-400 mt-1">
-              Hanya tautan embed resmi (https://www.google.com/maps/embed) yang diizinkan.
+              Hanya tautan embed resmi Google Maps (https://...) yang diizinkan.
             </p>
           )}
         </div>
 
-        {data.googleMapsEmbed && !mapError && (
+        {mapVal && !mapError && (
           <div className="w-full h-48 rounded-lg overflow-hidden border border-slate-200 mt-2 bg-slate-100">
             <iframe
-              src={data.googleMapsEmbed}
+              src={mapVal}
               width="100%"
               height="100%"
               style={{ border: 0 }}

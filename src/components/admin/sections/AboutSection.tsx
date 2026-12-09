@@ -165,7 +165,7 @@ export function AboutSection({
             <button
               type="button"
               onClick={handleAddMission}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Poin Misi</span>
@@ -179,7 +179,7 @@ export function AboutSection({
                 <button
                   type="button"
                   onClick={() => handleRemoveMission(idx)}
-                  className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
+                  className="p-1 text-slate-400 hover:text-rose-600"
                   title="Hapus Misi"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

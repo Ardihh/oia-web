@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { motion } from 'motion/react';
 import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { useSiteContent } from '@/context/ContentContext';
@@ -37,24 +36,24 @@ export function About({ locale }: AboutProps) {
   const headPhoto = content.about?.headPhoto || '/images/head-of-office.jpg';
 
   return (
-    <section id="about" className="py-20 lg:py-28 bg-unram-50 border-b border-hairline">
+    <section id="about" className="py-12 lg:py-16 bg-unram-50 border-b border-hairline">
       <Container>
-        {/* Section Heading with Numbered Eyebrow (DESIGN.md) */}
+        {/* Section Heading with Single Page H1 + One-Line Description */}
         <SectionHeading
+          as="h1"
           kicker={`02 — ${t('kicker')}`}
           title={content.about?.title?.[lang] || t('title')}
-          className="mb-14 lg:mb-16"
+          subtitle={
+            locale === 'en'
+              ? 'Vision, mission, and leadership of the Office of International Affairs at Universitas Mataram.'
+              : 'Visi, misi, mandat kelembagaan, dan pimpinan Kantor Urusan Internasional Universitas Mataram.'
+          }
+          className="mb-10"
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column: Institutional Narrative & Head of Office Pull Quote */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.4 }}
-            className="lg:col-span-6 space-y-8"
-          >
+          <div className="lg:col-span-6 space-y-8">
             <div className="space-y-5 text-base sm:text-lg text-ink-soft leading-[1.65]">
               <p>{desc1}</p>
               <p>{desc2}</p>
@@ -77,30 +76,24 @@ export function About({ locale }: AboutProps) {
                   />
                 </div>
                 <div>
-                  <h4 className="font-sans font-semibold text-sm text-ink leading-tight">
+                  <p className="font-sans font-semibold text-sm text-ink leading-tight">
                     {messageAuthor}
-                  </h4>
-                  <p className="text-xs text-ink-soft mt-0.5">
+                  </p>
+                  <p className="text-[13px] text-ink-soft mt-0.5">
                     {messageRole} &bull; {messageOffice}
                   </p>
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right Column: Vision & Mission as Plain List with Hairline Separators (DESIGN.md) */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.45, delay: 0.05 }}
-            className="lg:col-span-6 bg-surface p-7 sm:p-9 rounded-[4px] border border-hairline space-y-6"
-          >
+          <div className="lg:col-span-6 bg-surface p-7 sm:p-9 rounded-[4px] border border-hairline space-y-6">
             {/* Vision */}
             <div className="space-y-2">
-              <h3 className="font-serif text-xl sm:text-2xl font-normal text-ink">
+              <h2 className="font-serif text-xl sm:text-2xl font-normal text-ink">
                 {visionTitle}
-              </h3>
+              </h2>
               <p className="text-sm sm:text-base text-ink-soft leading-[1.65]">
                 {visionDesc}
               </p>
@@ -108,9 +101,9 @@ export function About({ locale }: AboutProps) {
 
             {/* Mission List with Hairline Dividers */}
             <div className="pt-4 border-t border-hairline">
-              <h3 className="font-serif text-xl sm:text-2xl font-normal text-ink mb-4">
+              <h2 className="font-serif text-xl sm:text-2xl font-normal text-ink mb-4">
                 {missionTitle}
-              </h3>
+              </h2>
               <ul className="divide-y divide-hairline">
                 {missionItems.map((item, idx) => (
                   <li key={idx} className="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3.5">
@@ -124,7 +117,7 @@ export function About({ locale }: AboutProps) {
                 ))}
               </ul>
             </div>
-          </motion.div>
+          </div>
         </div>
       </Container>
     </section>

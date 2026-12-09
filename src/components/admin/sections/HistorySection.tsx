@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { History, RotateCcw, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { History, RotateCcw } from 'lucide-react';
 import { FormSection, ConfirmDialog } from '../ui';
 import { listSiteContentHistory, restoreSiteContentHistory } from '@/lib/supabase';
 
@@ -56,16 +56,21 @@ export function HistorySection({ showToast, onRestored }: HistorySectionProps) {
             type="button"
             onClick={fetchHistory}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md"
           >
-            {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
-            <span>Segarkan</span>
+            {loading ? (
+              <span>Memuat...</span>
+            ) : (
+              <>
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Segarkan</span>
+              </>
+            )}
           </button>
         }
       >
         {loading && historyList.length === 0 ? (
           <div className="flex items-center justify-center p-12 text-xs text-slate-500">
-            <Loader2 className="w-5 h-5 animate-spin mr-2 text-blue-600" />
             Memuat riwayat perubahan konten...
           </div>
         ) : historyList.length === 0 ? (
@@ -81,7 +86,7 @@ export function HistorySection({ showToast, onRestored }: HistorySectionProps) {
             {historyList.map((item) => (
               <div
                 key={item.id}
-                className="p-4 hover:bg-slate-50/60 transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                className="p-4 hover:bg-slate-50/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
@@ -103,7 +108,7 @@ export function HistorySection({ showToast, onRestored }: HistorySectionProps) {
                 <button
                   type="button"
                   onClick={() => setSelectedHistoryId(item.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-700 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-md transition-colors self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-700 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-md self-start sm:self-auto"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Pulihkan ke Versi Ini</span>

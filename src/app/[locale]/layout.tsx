@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { routing, locales } from '@/i18n/routing';
+import { UtilityBar } from '@/components/layout/UtilityBar';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { ContentProvider } from '@/context/ContentContext';
@@ -123,22 +124,23 @@ export default async function LocaleLayout({
     await getServerSiteContent();
 
   return (
-    <html lang={locale} className={`scroll-smooth ${newsreader.variable} ${instrumentSans.variable}`}>
+    <html lang={locale} className={`${newsreader.variable} ${instrumentSans.variable}`}>
       <head>
         <link rel="preconnect" href="https://dscmuuilmrkwtuxmmyap.supabase.co" />
         <link rel="dns-prefetch" href="https://dscmuuilmrkwtuxmmyap.supabase.co" />
       </head>
-      <body className="min-h-screen flex flex-col font-sans bg-paper text-ink antialiased selection:bg-unram-600 selection:text-white">
+      <body className="min-h-screen flex flex-col font-sans bg-paper text-ink antialiased overflow-x-clip selection:bg-unram-600 selection:text-white">
         <NextIntlClientProvider messages={messages}>
           <ContentProvider initialContent={initialContent} initialPublishedAt={initialPublishedAt}>
             {/* Accessibility: Skip to Content */}
             <a
               href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[999] px-4 py-2 bg-unram-900 text-white font-medium text-xs uppercase tracking-wider rounded-[6px] shadow-sm ring-2 ring-accent"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-[999] px-4 py-2.5 min-h-[44px] flex items-center bg-unram-900 text-white font-medium text-[13px] uppercase tracking-wider rounded-[6px] shadow-sm ring-2 ring-accent"
             >
               {locale === 'en' ? 'Skip to main content' : 'Lompat ke konten utama'}
             </a>
 
+            <UtilityBar locale={locale} />
             <Navbar locale={locale} />
             <main id="main-content" className="flex-1">
               {children}

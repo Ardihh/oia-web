@@ -1,3 +1,4 @@
+export * from './OverviewSection';
 export * from './HeroSection';
 export * from './AboutSection';
 export * from './ServicesSection';
@@ -10,3 +11,6 @@ export * from './NewsSection';
 export * from './HistorySection';
 export * from './DiagnosticsSection';
 export * from './BackupSection';
+export * from './QuickLinksSection';
+export * from './AudiencesSection';
+export * from './NavigationSection';

@@ -49,15 +49,15 @@ export function SectionPageShell({
       {/* Editorial Breadcrumb Navigation (DESIGN.md hairline style) */}
       <div className="bg-paper border-b border-hairline py-3.5">
         <Container>
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-ink-soft">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] text-ink-soft">
             <Link
               href={`/${locale}/`}
-              className="hover:text-ink hover:underline underline-offset-4 transition-colors"
+              className="py-1.5 inline-block hover:text-ink hover:underline underline-offset-4"
             >
               {isEn ? 'Home' : 'Beranda'}
             </Link>
             <span className="text-hairline font-light" aria-hidden="true">/</span>
-            <span className="font-mono text-[11px] text-unram-600">
+            <span className="font-mono text-[13px] text-unram-600">
               {section.kickerNumber}
             </span>
             <span className="text-ink font-medium" aria-current="page">

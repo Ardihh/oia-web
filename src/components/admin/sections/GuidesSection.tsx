@@ -97,7 +97,7 @@ export function GuidesSection({
           <button
             type="button"
             onClick={handleAddItem}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Tambah Dokumen</span>
@@ -115,7 +115,7 @@ export function GuidesSection({
                 <button
                   type="button"
                   onClick={() => handleRemoveItem(idx)}
-                  className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
+                  className="p-1 text-slate-400 hover:text-rose-600"
                   title="Hapus Dokumen"
                 >
                   <Trash2 className="w-4 h-4" />

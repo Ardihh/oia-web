@@ -1,4 +1,7 @@
-import React from 'react';
+'use client';
+
+import React, { useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   LayoutGrid,
   BookOpen,
@@ -16,10 +19,19 @@ import {
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
+  Zap,
+  Compass,
+  Menu,
+  Home,
+  ExternalLink,
 } from 'lucide-react';
 
 export type AdminTab =
+  | 'overview'
   | 'hero'
+  | 'quickLinks'
+  | 'audiences'
+  | 'navigation'
   | 'about'
   | 'services'
   | 'stats'
@@ -35,7 +47,7 @@ export type AdminTab =
 interface NavItem {
   id: AdminTab;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }
 
 interface NavGroup {
@@ -45,9 +57,16 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   {
+    title: 'Ringkasan',
+    items: [{ id: 'overview', label: 'Ringkasan', icon: Home }],
+  },
+  {
     title: 'Konten Halaman',
     items: [
       { id: 'hero', label: 'Hero & Banner', icon: LayoutGrid },
+      { id: 'quickLinks', label: 'Akses Cepat', icon: Zap },
+      { id: 'audiences', label: 'Jalur Pengguna', icon: Compass },
+      { id: 'navigation', label: 'Menu Navigasi', icon: Menu },
       { id: 'about', label: 'Tentang Kami', icon: BookOpen },
       { id: 'services', label: 'Layanan KUI', icon: Sparkles },
       { id: 'stats', label: 'Capaian Dampak', icon: BarChart3 },
@@ -74,76 +93,132 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 interface AdminSidebarProps {
+  locale: string;
   activeTab: AdminTab;
   onSelectTab: (tab: AdminTab) => void;
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
+  toggleButtonRef?: React.RefObject<HTMLButtonElement | null>;
+  sidebarId?: string;
   userEmail?: string | null;
   onSignOut: () => void;
+  hideCollapseToggle?: boolean;
   className?: string;
 }
 
+interface RailPopoverState {
+  label: string;
+  top: number;
+}
+
+/**
+ * Collapsible left admin navigation sidebar (256px expanded / 64px icon rail).
+ * Uses zero motion classes, provides accessible hover/focus popovers in rail mode,
+ * keeps DOM focus order: toggle -> navigation items -> footer, and houses account actions.
+ */
 export function AdminSidebar({
+  locale,
   activeTab,
   onSelectTab,
   isCollapsed = false,
   onToggleCollapse,
+  toggleButtonRef,
+  sidebarId = 'admin-sidebar-panel',
   userEmail,
   onSignOut,
+  hideCollapseToggle = false,
   className = '',
 }: AdminSidebarProps) {
+  const asideRef = useRef<HTMLElement | null>(null);
+  const [popover, setPopover] = useState<RailPopoverState | null>(null);
+
+  const showPopover = (el: HTMLElement, label: string) => {
+    if (!isCollapsed || !asideRef.current) return;
+    const asideRect = asideRef.current.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    setPopover({
+      label,
+      top: elRect.top - asideRect.top + elRect.height / 2,
+    });
+  };
+
+  const hidePopover = () => {
+    setPopover(null);
+  };
+
   return (
     <aside
-      className={`h-full flex flex-col bg-[#0B192C] text-slate-300 transition-all duration-200 select-none ${
+      ref={asideRef}
+      id={sidebarId}
+      aria-label="Navigasi admin"
+      className={`relative h-full flex flex-col bg-[#0B192C] text-slate-300 select-none ${
         isCollapsed ? 'w-16' : 'w-64'
       } ${className}`}
     >
-      {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800/80 flex-shrink-0">
+      {/* Top Bar: Brand Identity + Sidebar Toggle */}
+      <div
+        className={`h-16 flex items-center border-b border-slate-800/80 flex-shrink-0 ${
+          isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+        }`}
+      >
         {!isCollapsed && (
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-md bg-blue-600 flex items-center justify-center text-white font-bold text-xs flex-shrink-0 shadow-sm">
+          <div className={`flex items-center gap-2.5 min-w-0 ${hideCollapseToggle ? 'pr-12' : ''}`}>
+            <div className="w-8 h-8 rounded-md bg-blue-600 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
               OIA
             </div>
             <div className="min-w-0">
-              <h1 className="text-xs font-semibold text-white tracking-wide truncate">
+              <p className="text-xs font-semibold text-white tracking-wide truncate">
                 CMS KUI UNRAM
-              </h1>
-              <p className="text-[10px] text-slate-400 truncate">Sistem Live Editing</p>
+              </p>
+              <p className="text-[11px] text-slate-400 truncate">Sistem Live Editing</p>
             </div>
           </div>
         )}
 
-        {isCollapsed && (
-          <div className="w-8 h-8 mx-auto rounded-md bg-blue-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">
-            OIA
-          </div>
-        )}
-
-        {onToggleCollapse && (
+        {!hideCollapseToggle && onToggleCollapse && (
           <button
+            ref={toggleButtonRef}
             type="button"
-            onClick={onToggleCollapse}
-            className="hidden md:flex p-1.5 text-slate-400 hover:text-white hover:bg-slate-800/60 rounded transition-colors"
-            title={isCollapsed ? 'Perluas Menu' : 'Perkecil Menu'}
+            onClick={() => {
+              hidePopover();
+              onToggleCollapse();
+            }}
+            onMouseEnter={(e) =>
+              showPopover(e.currentTarget, isCollapsed ? 'Buka menu (Ctrl+B)' : 'Tutup menu (Ctrl+B)')
+            }
+            onMouseLeave={hidePopover}
+            onFocus={(e) =>
+              showPopover(e.currentTarget, isCollapsed ? 'Buka menu (Ctrl+B)' : 'Tutup menu (Ctrl+B)')
+            }
+            onBlur={hidePopover}
+            aria-expanded={!isCollapsed}
+            aria-controls={sidebarId}
+            aria-label={isCollapsed ? 'Buka menu' : 'Tutup menu'}
+            className={`hidden md:inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md text-slate-300 hover:text-white hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+              isCollapsed ? 'border border-slate-700/80 bg-slate-900/60' : '-mr-1.5'
+            }`}
           >
             {isCollapsed ? (
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
             ) : (
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
             )}
           </button>
         )}
       </div>
 
-      {/* Navigation Links */}
-      <div className="flex-1 overflow-y-auto px-2 py-3 space-y-5 scrollbar-thin">
+      {/* Navigation Links (Independently Scrollable) */}
+      <nav aria-label="Menu seksi CMS" className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
         {NAV_GROUPS.map((group, gIdx) => (
-          <div key={gIdx} className="space-y-1">
-            {!isCollapsed && (
-              <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          <div key={group.title} className="space-y-1">
+            {isCollapsed ? (
+              gIdx > 0 && (
+                <div role="separator" className="my-2 mx-2 border-t border-slate-800" />
+              )
+            ) : (
+              <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 {group.title}
-              </div>
+              </p>
             )}
 
             {group.items.map((item) => {
@@ -154,18 +229,29 @@ export function AdminSidebar({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => onSelectTab(item.id)}
-                  title={isCollapsed ? item.label : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
+                  onClick={() => {
+                    hidePopover();
+                    onSelectTab(item.id);
+                  }}
+                  onMouseEnter={(e) => showPopover(e.currentTarget, item.label)}
+                  onMouseLeave={hidePopover}
+                  onFocus={(e) => showPopover(e.currentTarget, item.label)}
+                  onBlur={hidePopover}
+                  aria-label={item.label}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`w-full min-h-[44px] flex items-center text-xs rounded-r-md border-l-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-inset ${
+                    isCollapsed ? 'justify-center px-0' : 'gap-3 px-3'
+                  } ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                  } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                      ? 'border-blue-400 bg-slate-800/90 text-white font-semibold'
+                      : 'border-transparent text-slate-300 font-normal hover:text-white hover:bg-slate-800/60'
+                  }`}
                 >
                   <Icon
                     className={`w-4 h-4 flex-shrink-0 ${
                       isActive ? 'text-white' : 'text-slate-400'
                     }`}
+                    strokeWidth={isActive ? 2.25 : 1.5}
                   />
                   {!isCollapsed && <span className="truncate">{item.label}</span>}
                 </button>
@@ -173,43 +259,88 @@ export function AdminSidebar({
             })}
           </div>
         ))}
-      </div>
+      </nav>
 
-      {/* User & Sign Out Footer */}
-      <div className="p-3 border-t border-slate-800/80 flex-shrink-0 bg-slate-950/40">
+      {/* Sidebar Footer: Account Email, View Site Link, Sign Out */}
+      <div className="p-2.5 border-t border-slate-800/80 flex-shrink-0 bg-slate-950/50 space-y-1.5">
         {!isCollapsed ? (
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0 flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 text-xs font-medium flex-shrink-0">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+          <>
+            <div className="flex items-center gap-2.5 px-2 py-1.5">
+              <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 flex-shrink-0">
+                <ShieldCheck className="w-4 h-4 text-blue-400" strokeWidth={1.75} aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-white font-medium truncate">
                   {userEmail || 'Admin KUI'}
                 </p>
-                <p className="text-[10px] text-slate-400">Editor Resmi</p>
+                <p className="text-[11px] text-slate-400">Editor Resmi</p>
               </div>
             </div>
+
+            <div className="grid grid-cols-2 gap-1.5 pt-1">
+              <Link
+                href={`/${locale}/`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md border border-slate-700/80 bg-slate-900/60 hover:bg-slate-800 text-xs font-medium text-slate-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              >
+                <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="truncate">Lihat situs</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-md border border-rose-500/30 bg-rose-950/30 hover:bg-rose-900/50 text-xs font-medium text-rose-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              >
+                <LogOut className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="truncate">Keluar</span>
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-col items-center gap-1">
+            <span className="sr-only">Akun: {userEmail || 'Admin KUI'}</span>
+            <Link
+              href={`/${locale}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Lihat situs (${userEmail || 'Admin KUI'})`}
+              onMouseEnter={(e) => showPopover(e.currentTarget, 'Lihat situs')}
+              onMouseLeave={hidePopover}
+              onFocus={(e) => showPopover(e.currentTarget, 'Lihat situs')}
+              onBlur={hidePopover}
+              className="w-full min-h-[44px] inline-flex items-center justify-center rounded-md text-slate-300 hover:text-white hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+            >
+              <ExternalLink className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            </Link>
+
             <button
               type="button"
               onClick={onSignOut}
-              className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded transition-colors"
-              title="Keluar Sesi"
+              aria-label="Keluar"
+              onMouseEnter={(e) => showPopover(e.currentTarget, 'Keluar')}
+              onMouseLeave={hidePopover}
+              onFocus={(e) => showPopover(e.currentTarget, 'Keluar')}
+              onBlur={hidePopover}
+              className="w-full min-h-[44px] inline-flex items-center justify-center rounded-md text-slate-300 hover:text-rose-300 hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
-        ) : (
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="w-full py-2 flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded transition-colors"
-            title="Keluar Sesi"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
         )}
       </div>
+
+      {/* Collapsed Rail Label Popover (hover + focus, unclipped outside scroll container) */}
+      {isCollapsed && popover && (
+        <div
+          role="tooltip"
+          style={{ top: `${popover.top}px` }}
+          className="pointer-events-none absolute left-[68px] -translate-y-1/2 z-[120] whitespace-nowrap rounded-md bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-white border border-slate-700 shadow-lg"
+        >
+          {popover.label}
+        </div>
+      )}
     </aside>
   );
 }

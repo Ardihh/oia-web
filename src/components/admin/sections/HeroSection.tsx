@@ -5,7 +5,7 @@ import { saveLiveSection } from '@/lib/supabase';
 interface HeroSectionProps {
   initialData: any;
   version: number;
-  onSaved: (newVersion: number) => void;
+  onSaved: (newVersion: number, updatedData?: any) => void;
   showToast: (msg: string, onUndo?: () => void) => void;
 }
 
@@ -48,7 +48,7 @@ export function HeroSection({
     if (res.success) {
       setSavedSnapshot(data);
       setIsDirty(false);
-      onSaved(res.version || version + 1);
+      onSaved(res.version || version + 1, data);
 
       showToast('Seksi Hero tersimpan dan langsung tayang di website.', async () => {
         // Undo: save previous snapshot
@@ -114,27 +114,36 @@ export function HeroSection({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <BilingualField
             label="Tombol Utama (CTA 1)"
-            value={data.ctaPrimary || { id: '', en: '' }}
-            onChange={(val) => handleChange('ctaPrimary', val)}
-            placeholderId="Jelajahi Program"
-            placeholderEn="Explore Programs"
+            value={data.ctaStudy || data.ctaPrimary || { id: '', en: '' }}
+            onChange={(val) => handleChange('ctaStudy', val)}
+            placeholderId="Kuliah di UNRAM"
+            placeholderEn="Study at UNRAM"
           />
 
           <BilingualField
             label="Tombol Kedua (CTA 2)"
-            value={data.ctaSecondary || { id: '', en: '' }}
-            onChange={(val) => handleChange('ctaSecondary', val)}
-            placeholderId="Hubungi Kami"
-            placeholderEn="Contact Us"
+            value={data.ctaPartner || data.ctaSecondary || { id: '', en: '' }}
+            onChange={(val) => handleChange('ctaPartner', val)}
+            placeholderId="Kemitraan Institusi"
+            placeholderEn="Partner With Us"
           />
         </div>
 
         <ImageField
-          label="Foto Latar Belakang Hero (Campus Background)"
+          label="Foto Banner Hero (Campus Photo)"
           value={data.bgImage || ''}
           onChange={(url) => handleChange('bgImage', url)}
           aspectRatio="wide"
           hint="Gunakan gambar lanskap resolusi tinggi (min. 1600x900px). Gambar otomatis dikompresi menjadi WebP."
+        />
+
+        <BilingualField
+          label="Teks Alternatif Foto Banner (Alt Text)"
+          value={data.bgImageAlt || { id: '', en: '' }}
+          onChange={(val) => handleChange('bgImageAlt', val)}
+          placeholderId="Gedung Rektorat dan Kantor Urusan Internasional Universitas Mataram"
+          placeholderEn="Universitas Mataram Rectorate and Office of International Affairs Campus"
+          hint="Penting untuk aksesibilitas pembaca layar dan SEO."
         />
       </FormSection>
 

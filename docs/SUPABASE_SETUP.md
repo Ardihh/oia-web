@@ -63,6 +63,16 @@ Sebelum mengeksekusi migrasi SQL apa pun di SQL Editor:
 
 ---
 
+### Migrasi 4: Perluasan Allowlist Seksi Navigasi & Jalur Pengguna (`0005_new_sections.sql`)
+1. Buka file [`supabase/migrations/0005_new_sections.sql`](../supabase/migrations/0005_new_sections.sql).
+2. Salin seluruh isi skrip dan jalankan di SQL Editor Supabase.
+3. Skrip ini bersifat **ADDITIVE** (tidak mengubah tabel atau data lama):
+   - Memperbarui fungsi `public.save_site_section` dengan menambahkan `quickLinks`, `audiences`, dan `navigation` ke dalam allowlist resmi.
+   - Tetap mempertahankan `SECURITY DEFINER`, `search_path = ''`, verifikasi `is_admin()`, pemeriksaan versi optimistik (`expected_version`), dan trigger riwayat `site_content_history`.
+   - Konten lama yang belum menyimpan tiga seksi baru tersebut tetap berjalan otomatis melalui nilai default aplikasi.
+
+---
+
 ## 4. Kueri Verifikasi Keamanan & Integritas Data
 
 Jalankan kueri berikut di SQL Editor Supabase untuk memastikan seluruh migrasi berhasil 100%:

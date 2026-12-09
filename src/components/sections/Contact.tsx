@@ -2,8 +2,7 @@
 
 import { useState, FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
-import { motion } from 'motion/react';
-import { ArrowRight, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { useSiteContent } from '@/context/ContentContext';
@@ -115,61 +114,56 @@ export function Contact({ locale }: ContactProps) {
   };
 
   return (
-    <section id="contact" className="py-20 lg:py-28 bg-unram-50 border-b border-hairline">
+    <section id="contact" className="py-12 lg:py-16 bg-unram-50 border-b border-hairline">
       <Container>
-        {/* Section Heading with Numbered Eyebrow (DESIGN.md) */}
+        {/* Section Heading */}
         <SectionHeading
+          as="h1"
           kicker={`09 — ${t('kicker')}`}
           title={t('title')}
           subtitle={t('subtitle')}
-          className="mb-14 lg:mb-16"
+          className="mb-10"
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Left Column: Office Details, Map & Social Text Links (DESIGN.md Section 7) */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-30px' }}
-            transition={{ duration: 0.4 }}
-            className="lg:col-span-5 space-y-6"
-          >
+          <div className="lg:col-span-5 space-y-6">
             {/* Institutional Information Block */}
             <div className="bg-surface p-7 sm:p-8 rounded-[4px] border border-hairline space-y-5">
               <div>
-                <h4 className="text-[12px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-1">
+                <h2 className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-1">
                   {tInfo('addressTitle')}
-                </h4>
+                </h2>
                 <p className="text-sm text-ink leading-relaxed">
                   {addressContent}
                 </p>
               </div>
 
               <div className="pt-4 border-t border-hairline">
-                <h4 className="text-[12px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-1">
+                <h2 className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-1">
                   {tInfo('emailTitle')}
-                </h4>
+                </h2>
                 <a
                   href={`mailto:${emailValue}`}
-                  className="text-sm font-semibold text-unram-600 hover:underline underline-offset-4"
+                  className="inline-block py-1 text-sm font-semibold text-unram-600 hover:underline underline-offset-4"
                 >
                   {emailValue}
                 </a>
               </div>
 
               <div className="pt-4 border-t border-hairline">
-                <h4 className="text-[12px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-1">
+                <h2 className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-1">
                   {tInfo('phoneTitle')}
-                </h4>
+                </h2>
                 <p className="text-sm text-ink font-medium">
                   {phoneValue}
                 </p>
               </div>
 
               <div className="pt-4 border-t border-hairline">
-                <h4 className="text-[12px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-1">
+                <h2 className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-1">
                   {tInfo('hoursTitle')}
-                </h4>
+                </h2>
                 <p className="text-sm text-ink-soft">
                   {hoursValue}
                 </p>
@@ -177,17 +171,17 @@ export function Contact({ locale }: ContactProps) {
 
               {/* Social Links as plain text links with arrows, NO colored icons (DESIGN.md Section 7) */}
               <div className="pt-4 border-t border-hairline">
-                <h4 className="text-[12px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-2">
+                <h2 className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-2">
                   {locale === 'en' ? 'Connect With Us' : 'Kanal Komunikasi'}
-                </h4>
-                <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-unram-600">
+                </h2>
+                <div className="flex flex-wrap items-center gap-4 text-sm font-semibold text-unram-600">
                   {socialInstagram && (
                     <>
                       <a
                         href={socialInstagram}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 hover:underline underline-offset-4"
+                        className="inline-flex items-center gap-1 py-1 hover:underline underline-offset-4"
                       >
                         <span>Instagram</span>
                         <ArrowRight className="w-3 h-3" />
@@ -252,40 +246,34 @@ export function Contact({ locale }: ContactProps) {
                 className="w-full"
               />
             </div>
-          </motion.div>
+          </div>
 
           {/* Right Column: Web3Forms Contact Form (DESIGN.md Section 7) */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-30px' }}
-            transition={{ duration: 0.45, delay: 0.05 }}
-            className="lg:col-span-7 bg-surface p-7 sm:p-10 rounded-[4px] border border-hairline"
-          >
+          <div className="lg:col-span-7 bg-surface p-7 sm:p-10 rounded-[4px] border border-hairline">
             <div className="mb-7">
-              <h3 className="font-serif text-2xl font-normal text-ink">
+              <h2 className="font-serif text-2xl font-normal text-ink">
                 {tForm('title')}
-              </h3>
+              </h2>
               <p className="text-sm text-ink-soft mt-1 leading-[1.6]">
                 {tForm('subtitle')}
               </p>
             </div>
 
             {status === 'success' ? (
-              <div className="p-6 rounded-[4px] bg-unram-50 border border-hairline text-ink animate-in fade-in duration-200">
+              <div className="p-6 rounded-[4px] bg-unram-50 border border-hairline text-ink">
                 <div className="flex items-start gap-3.5">
                   <CheckCircle2 className="w-5 h-5 text-unram-600 flex-shrink-0 mt-0.5" />
                   <div className="space-y-1.5">
-                    <h4 className="font-sans font-semibold text-sm text-ink">
+                    <h3 className="font-sans font-semibold text-sm text-ink">
                       {tForm('successTitle')}
-                    </h4>
+                    </h3>
                     <p className="text-sm text-ink-soft leading-relaxed">
                       {tForm('successDesc')}
                     </p>
                     <button
                       type="button"
                       onClick={() => setStatus('idle')}
-                      className="mt-2 inline-flex items-center text-xs font-semibold text-unram-600 underline underline-offset-4 hover:text-unram-800"
+                      className="mt-2 inline-flex items-center py-2 text-sm font-semibold text-unram-600 underline underline-offset-4 hover:text-unram-800"
                     >
                       {tForm('sendAnother')}
                     </button>
@@ -325,7 +313,7 @@ export function Contact({ locale }: ContactProps) {
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-xs font-medium uppercase tracking-[0.12em] text-ink mb-1.5"
+                      className="block text-[13px] font-medium uppercase tracking-[0.12em] text-ink mb-1.5"
                     >
                       {tForm('nameLabel')} <span className="text-rose-600">*</span>
                     </label>
@@ -338,14 +326,14 @@ export function Contact({ locale }: ContactProps) {
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
                       }
-                      className="w-full h-12 px-4 text-sm rounded-[6px] bg-surface border border-hairline text-ink placeholder-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-unram-600 focus:ring-offset-2 transition-colors"
+                      className="w-full h-12 px-4 text-sm rounded-[6px] bg-surface border border-hairline text-ink placeholder-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-unram-600 focus:ring-offset-2"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-xs font-medium uppercase tracking-[0.12em] text-ink mb-1.5"
+                      className="block text-[13px] font-medium uppercase tracking-[0.12em] text-ink mb-1.5"
                     >
                       {tForm('emailLabel')} <span className="text-rose-600">*</span>
                     </label>
@@ -358,7 +346,7 @@ export function Contact({ locale }: ContactProps) {
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
                       }
-                      className="w-full h-12 px-4 text-sm rounded-[6px] bg-surface border border-hairline text-ink placeholder-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-unram-600 focus:ring-offset-2 transition-colors"
+                      className="w-full h-12 px-4 text-sm rounded-[6px] bg-surface border border-hairline text-ink placeholder-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-unram-600 focus:ring-offset-2"
                     />
                   </div>
                 </div>
@@ -367,7 +355,7 @@ export function Contact({ locale }: ContactProps) {
                 <div>
                   <label
                     htmlFor="contact-subject"
-                    className="block text-xs font-medium uppercase tracking-[0.12em] text-ink mb-1.5"
+                    className="block text-[13px] font-medium uppercase tracking-[0.12em] text-ink mb-1.5"
                   >
                     {tForm('subjectLabel')} <span className="text-rose-600">*</span>
                   </label>
@@ -377,7 +365,7 @@ export function Contact({ locale }: ContactProps) {
                     onChange={(e) =>
                       setFormData({ ...formData, subject: e.target.value })
                     }
-                    className="w-full h-12 px-4 text-sm rounded-[6px] bg-surface border border-hairline text-ink focus:outline-none focus:ring-2 focus:ring-unram-600 focus:ring-offset-2 transition-colors"
+                    className="w-full h-12 px-4 text-sm rounded-[6px] bg-surface border border-hairline text-ink focus:outline-none focus:ring-2 focus:ring-unram-600 focus:ring-offset-2"
                   >
                     <option value="study">{tForm('subjectOptions.study')}</option>
                     <option value="outbound">{tForm('subjectOptions.outbound')}</option>
@@ -391,7 +379,7 @@ export function Contact({ locale }: ContactProps) {
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block text-xs font-medium uppercase tracking-[0.12em] text-ink mb-1.5"
+                    className="block text-[13px] font-medium uppercase tracking-[0.12em] text-ink mb-1.5"
                   >
                     {tForm('messageLabel')} <span className="text-rose-600">*</span>
                   </label>
@@ -404,13 +392,13 @@ export function Contact({ locale }: ContactProps) {
                     onChange={(e) =>
                       setFormData({ ...formData, message: e.target.value })
                     }
-                    className="w-full p-4 text-sm rounded-[6px] bg-surface border border-hairline text-ink placeholder-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-unram-600 focus:ring-offset-2 transition-colors resize-y"
+                    className="w-full p-4 text-sm rounded-[6px] bg-surface border border-hairline text-ink placeholder-ink-soft/50 focus:outline-none focus:ring-2 focus:ring-unram-600 focus:ring-offset-2 resize-y"
                   />
                 </div>
 
                 {/* Notice for mailto fallback if Web3Forms key not configured */}
                 {!isWeb3FormsConfigured && (
-                  <div className="p-3.5 rounded-[4px] border border-amber-200 bg-amber-50/70 text-xs text-amber-900 flex items-start gap-2.5">
+                  <div className="p-3.5 rounded-[4px] border border-amber-200 bg-amber-50/70 text-sm text-amber-900 flex items-start gap-2.5">
                     <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="font-semibold">
@@ -429,13 +417,10 @@ export function Contact({ locale }: ContactProps) {
                 <button
                   type="submit"
                   disabled={status === 'loading'}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-[6px] bg-accent hover:bg-accent-hover disabled:opacity-60 text-white font-semibold text-xs uppercase tracking-wider transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 min-h-[44px] rounded-[6px] bg-accent hover:bg-accent-hover disabled:opacity-60 text-ink font-semibold text-sm"
                 >
                   {status === 'loading' ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                      <span>{tForm('sendingBtn')}</span>
-                    </>
+                    <span>{tForm('sendingBtn')}</span>
                   ) : (
                     <>
                       <span>
@@ -449,7 +434,7 @@ export function Contact({ locale }: ContactProps) {
                 </button>
               </form>
             )}
-          </motion.div>
+          </div>
         </div>
       </Container>
     </section>

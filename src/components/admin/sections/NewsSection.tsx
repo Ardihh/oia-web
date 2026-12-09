@@ -9,12 +9,14 @@ import {
   deleteNewsArticle,
   listNewsArticleRevisions,
 } from '@/lib/supabase';
-import { Loader2, History, RotateCcw, X } from 'lucide-react';
+import { History, RotateCcw, X } from 'lucide-react';
 import { ConfirmDialog } from '../ui';
 
 interface NewsSectionProps {
   initialNews?: NewsArticle[];
-  showToast: (msg: string, onUndo?: () => void) => void;
+  openNewSignal?: number;
+  onArticlesChange?: (articles: NewsArticle[]) => void;
+  showToast: (msg: string, onUndo?: () => void, type?: 'success' | 'error' | 'info') => void;
 }
 
 const PRESET_CATEGORIES = [
@@ -28,13 +30,20 @@ const PRESET_CATEGORIES = [
   { id: 'Pengumuman Resmi', en: 'Official Announcement' },
 ];
 
-export function NewsSection({ initialNews = [], showToast }: NewsSectionProps) {
+export function NewsSection({ initialNews = [], openNewSignal = 0, onArticlesChange, showToast }: NewsSectionProps) {
   const [articles, setArticles] = useState<NewsArticle[]>(initialNews);
   const [loading, setLoading] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'editor'>('list');
   const [editingArticle, setEditingArticle] = useState<NewsArticle | null>(null);
   const [previewArticle, setPreviewArticle] = useState<NewsArticle | null>(null);
   const [articleToDelete, setArticleToDelete] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (openNewSignal > 0) {
+      setEditingArticle(null);
+      setViewMode('editor');
+    }
+  }, [openNewSignal]);
 
   // Revisions Modal State
   const [showRevisions, setShowRevisions] = useState(false);
@@ -48,8 +57,9 @@ export function NewsSection({ initialNews = [], showToast }: NewsSectionProps) {
       setLoading(true);
       try {
         const data = await getAdminNewsArticles();
-        if (isMounted && data && data.length > 0) {
+        if (isMounted && data) {
           setArticles(data);
+          onArticlesChange?.(data);
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -85,12 +95,15 @@ export function NewsSection({ initialNews = [], showToast }: NewsSectionProps) {
         const saved = res.article;
         setArticles((prev) => {
           const index = prev.findIndex((a) => a.id === saved.id);
+          let next: NewsArticle[];
           if (index >= 0) {
-            const next = [...prev];
+            next = [...prev];
             next[index] = saved;
-            return next;
+          } else {
+            next = [saved, ...prev];
           }
-          return [saved, ...prev];
+          onArticlesChange?.(next);
+          return next;
         });
 
         showToast(
@@ -100,7 +113,7 @@ export function NewsSection({ initialNews = [], showToast }: NewsSectionProps) {
         );
         setViewMode('list');
       } else {
-        alert(res.error || 'Gagal menyimpan berita.');
+        showToast(res.error || 'Gagal menyimpan berita.', undefined, 'error');
       }
     } finally {
       setLoading(false);
@@ -114,10 +127,14 @@ export function NewsSection({ initialNews = [], showToast }: NewsSectionProps) {
     try {
       const res = await deleteNewsArticle(articleToDelete, target?.slug);
       if (res.success) {
-        setArticles((prev) => prev.filter((a) => a.id !== articleToDelete));
+        setArticles((prev) => {
+          const next = prev.filter((a) => a.id !== articleToDelete);
+          onArticlesChange?.(next);
+          return next;
+        });
         showToast('Artikel berhasil dihapus dari sistem.');
       } else {
-        alert(res.error || 'Gagal menghapus artikel.');
+        showToast(res.error || 'Gagal menghapus artikel.', undefined, 'error');
       }
     } finally {
       setLoading(false);
@@ -144,7 +161,7 @@ export function NewsSection({ initialNews = [], showToast }: NewsSectionProps) {
             <button
               type="button"
               onClick={() => handleOpenRevisions(editingArticle.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md"
             >
               <History className="w-3.5 h-3.5 text-slate-500" />
               <span>Lihat Riwayat Revisi</span>
@@ -169,8 +186,8 @@ export function NewsSection({ initialNews = [], showToast }: NewsSectionProps) {
 
         {/* Revisions Drawer */}
         {showRevisions && (
-          <div className="fixed inset-0 z-[100] flex justify-end bg-slate-900/40 backdrop-blur-xs animate-in fade-in">
-            <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-200">
+          <div className="fixed inset-0 z-[100] flex justify-end bg-slate-900/40">
+            <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
               <div className="p-4 border-b border-slate-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <History className="w-4 h-4 text-blue-600" />
@@ -188,7 +205,6 @@ export function NewsSection({ initialNews = [], showToast }: NewsSectionProps) {
               <div className="flex-1 overflow-y-auto p-4 space-y-3">
                 {loadingRevisions ? (
                   <div className="flex items-center justify-center p-8 text-xs text-slate-500">
-                    <Loader2 className="w-5 h-5 animate-spin mr-2 text-blue-600" />
                     Memuat riwayat revisi...
                   </div>
                 ) : revisions.length === 0 ? (

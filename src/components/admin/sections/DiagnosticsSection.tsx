@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Activity, RefreshCw, CheckCircle2, AlertCircle, Clock, ShieldCheck, Loader2 } from 'lucide-react';
+import { RefreshCw, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
 import { FormSection } from '../ui';
 import { runSupabaseDiagnostics, DiagnosticItem } from '@/lib/supabase';
 
@@ -31,14 +31,16 @@ export function DiagnosticsSection() {
             type="button"
             onClick={runTests}
             disabled={isRunning}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs disabled:opacity-50"
           >
             {isRunning ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Memeriksa...</span>
             ) : (
-              <RefreshCw className="w-3.5 h-3.5" />
+              <>
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Jalankan Diagnostik Ulang</span>
+              </>
             )}
-            <span>Jalankan Diagnostik Ulang</span>
           </button>
         }
       >

@@ -11,3 +11,5 @@ export * from './ConfirmDialog';
 export * from './StatusDot';
 export * from './FormSection';
 export * from './EmptyState';
+export * from './IconPicker';
+export * from './HrefField';

@@ -180,12 +180,12 @@ export function TiptapEditor({
   return (
     <div className="w-full relative group">
       {/* Minimal Sticky Toolbar pinned cleanly at top */}
-      <div className="sticky top-0 z-20 mb-4 py-2 px-2.5 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-1 transition-all">
+      <div className="sticky top-0 z-20 mb-4 py-2 px-2.5 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-1">
         <button
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => editor.chain().focus().toggleBold().run()}
-          className={`p-1.5 rounded-lg text-xs transition-colors ${
+          className={`p-1.5 rounded-lg text-xs ${
             editor.isActive('bold')
               ? 'bg-unram-900 text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -199,7 +199,7 @@ export function TiptapEditor({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => editor.chain().focus().toggleItalic().run()}
-          className={`p-1.5 rounded-lg text-xs transition-colors ${
+          className={`p-1.5 rounded-lg text-xs ${
             editor.isActive('italic')
               ? 'bg-unram-900 text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -215,7 +215,7 @@ export function TiptapEditor({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          className={`p-1.5 rounded-lg text-xs font-bold transition-colors ${
+          className={`p-1.5 rounded-lg text-xs font-bold ${
             editor.isActive('heading', { level: 2 })
               ? 'bg-unram-900 text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -229,7 +229,7 @@ export function TiptapEditor({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-          className={`p-1.5 rounded-lg text-xs font-bold transition-colors ${
+          className={`p-1.5 rounded-lg text-xs font-bold ${
             editor.isActive('heading', { level: 3 })
               ? 'bg-unram-900 text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -245,7 +245,7 @@ export function TiptapEditor({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => editor.chain().focus().toggleBulletList().run()}
-          className={`p-1.5 rounded-lg text-xs transition-colors ${
+          className={`p-1.5 rounded-lg text-xs ${
             editor.isActive('bulletList')
               ? 'bg-unram-900 text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -259,7 +259,7 @@ export function TiptapEditor({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
-          className={`p-1.5 rounded-lg text-xs transition-colors ${
+          className={`p-1.5 rounded-lg text-xs ${
             editor.isActive('orderedList')
               ? 'bg-unram-900 text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -273,7 +273,7 @@ export function TiptapEditor({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
-          className={`p-1.5 rounded-lg text-xs transition-colors ${
+          className={`p-1.5 rounded-lg text-xs ${
             editor.isActive('blockquote')
               ? 'bg-unram-900 text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -289,7 +289,7 @@ export function TiptapEditor({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={openLinkModal}
-          className={`p-1.5 rounded-lg text-xs transition-colors ${
+          className={`p-1.5 rounded-lg text-xs ${
             editor.isActive('link')
               ? 'bg-unram-900 text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -303,7 +303,7 @@ export function TiptapEditor({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={openImageModal}
-          className="p-1.5 rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+          className="p-1.5 rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100"
           title="Sisipkan Foto Inline"
         >
           <ImageIcon className="w-4 h-4" />
@@ -316,7 +316,7 @@ export function TiptapEditor({
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => editor.chain().focus().undo().run()}
           disabled={!editor.can().undo()}
-          className="p-1.5 rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 transition-colors"
+          className="p-1.5 rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30"
           title="Urungkan (Ctrl+Z)"
         >
           <Undo className="w-4 h-4" />
@@ -327,7 +327,7 @@ export function TiptapEditor({
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => editor.chain().focus().redo().run()}
           disabled={!editor.can().redo()}
-          className="p-1.5 rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30 transition-colors"
+          className="p-1.5 rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30"
           title="Ulangi (Ctrl+Y)"
         >
           <Redo className="w-4 h-4" />
@@ -341,7 +341,7 @@ export function TiptapEditor({
 
       {/* MODAL 1: Sisipkan / Edit Tautan (Link) */}
       {showLinkModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
           <div className="bg-white rounded-xl shadow-2xl border border-hairline w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-hairline">
               <div className="flex items-center gap-2">
@@ -382,7 +382,7 @@ export function TiptapEditor({
                   <button
                     type="button"
                     onClick={handleRemoveLink}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Hapus Tautan</span>
@@ -395,13 +395,13 @@ export function TiptapEditor({
                   <button
                     type="button"
                     onClick={() => setShowLinkModal(false)}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors"
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-unram-900 text-white hover:bg-unram-800 transition-colors shadow-xs"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-unram-900 text-white hover:bg-unram-800 shadow-xs"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Terapkan</span>
@@ -415,7 +415,7 @@ export function TiptapEditor({
 
       {/* MODAL 2: Sisipkan Foto Inline */}
       {showImageModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
           <div className="bg-white rounded-xl shadow-2xl border border-hairline w-full max-w-lg p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-hairline">
               <div className="flex items-center gap-2">
@@ -438,7 +438,7 @@ export function TiptapEditor({
               <button
                 type="button"
                 onClick={() => setImageMode('upload')}
-                className={`flex-1 py-1.5 rounded-md transition-colors flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-1.5 rounded-md flex items-center justify-center gap-1.5 ${
                   imageMode === 'upload'
                     ? 'bg-white text-slate-900 font-semibold shadow-xs'
                     : 'text-slate-500 hover:text-slate-800'
@@ -450,7 +450,7 @@ export function TiptapEditor({
               <button
                 type="button"
                 onClick={() => setImageMode('url')}
-                className={`flex-1 py-1.5 rounded-md transition-colors flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-1.5 rounded-md flex items-center justify-center gap-1.5 ${
                   imageMode === 'url'
                     ? 'bg-white text-slate-900 font-semibold shadow-xs'
                     : 'text-slate-500 hover:text-slate-800'
@@ -473,7 +473,7 @@ export function TiptapEditor({
                   />
                   <div
                     onClick={() => fileInputRef.current?.click()}
-                    className="border-2 border-dashed border-slate-200 hover:border-unram-600 rounded-xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 hover:bg-unram-50/20"
+                    className="border-2 border-dashed border-slate-200 hover:border-unram-600 rounded-xl p-6 text-center cursor-pointer bg-slate-50/50 hover:bg-unram-50/20"
                   >
                     <Upload className="w-8 h-8 mx-auto text-slate-400 mb-2" />
                     <span className="text-xs font-semibold text-unram-700 block">
@@ -531,14 +531,14 @@ export function TiptapEditor({
                 <button
                   type="button"
                   onClick={() => setShowImageModal(false)}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors"
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={!imageUrl.trim()}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-unram-900 text-white hover:bg-unram-800 disabled:opacity-40 transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-unram-900 text-white hover:bg-unram-800 disabled:opacity-40 shadow-xs"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Sisipkan Foto</span>

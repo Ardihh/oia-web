@@ -31,7 +31,7 @@ export default function NotFound() {
           <div className="pt-2">
             <Link
               href="/en/"
-              className="inline-flex items-center justify-center px-6 py-3 rounded-[6px] bg-accent hover:bg-accent-hover text-white font-semibold text-xs uppercase tracking-wider transition-colors shadow-sm"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-[6px] bg-accent hover:bg-accent-hover text-white font-semibold text-xs uppercase tracking-wider shadow-sm"
             >
               Back to Home / Kembali ke Beranda
             </Link>
@@ -46,7 +46,7 @@ export default function NotFound() {
                 <Link
                   key={sec.key}
                   href={sectionHref('en', sec.key)}
-                  className="p-2.5 rounded-[4px] border border-hairline bg-surface hover:border-unram-600 hover:text-unram-600 transition-colors flex items-center justify-between"
+                  className="p-2.5 rounded-[4px] border border-hairline bg-surface hover:border-unram-600 hover:text-unram-600 flex items-center justify-between"
                 >
                   <span className="font-medium">{sec.title.en}</span>
                   <span className="text-[10px] text-ink-soft font-mono">→</span>

@@ -43,10 +43,10 @@ export function ArticleDetailView({
         <Container>
           <div className="max-w-md mx-auto text-center space-y-4 p-8 rounded-[4px] border border-hairline bg-surface">
             <AlertCircle className="w-10 h-10 text-amber-600 mx-auto" />
-            <h2 className="font-serif text-2xl font-normal text-ink">
+            <h1 className="font-serif text-2xl font-normal text-ink">
               {isEn ? 'Article Unavailable' : 'Artikel Tidak Tersedia'}
-            </h2>
-            <p className="text-xs sm:text-sm text-ink-soft leading-relaxed">
+            </h1>
+            <p className="text-sm text-ink-soft leading-relaxed">
               {isEn
                 ? 'This article has been deleted or is no longer available in the public pressroom.'
                 : 'Artikel ini telah dihapus atau sudah tidak tersedia dalam arsip berita publik.'}
@@ -54,7 +54,7 @@ export function ArticleDetailView({
             <div className="pt-2">
               <Link
                 href={`/${locale}/news/`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] bg-accent hover:bg-accent-hover text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-[6px] bg-accent hover:bg-accent-hover text-ink text-sm font-semibold"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Back to All News' : 'Kembali ke Semua Berita'}</span>
@@ -133,7 +133,7 @@ export function ArticleDetailView({
         <div className="flex items-center justify-between pb-8 mb-8 border-b border-hairline">
           <Link
             href={`/${locale}/news/`}
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-soft hover:text-unram-600 transition-colors"
+            className="inline-flex items-center gap-2 py-1.5 text-[13px] font-semibold uppercase tracking-wider text-ink-soft hover:text-unram-600"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{isEn ? 'All News' : 'Semua Berita'}</span>
@@ -145,7 +145,7 @@ export function ArticleDetailView({
         <article className="max-w-[76ch] mx-auto">
           {/* Language Missing Disclaimer */}
           {isLanguageMissing && (
-            <div className="mb-6 p-4 rounded-[4px] bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 flex items-start gap-2.5">
+            <div className="mb-6 p-4 rounded-[4px] bg-amber-500/10 border border-amber-500/20 text-sm text-amber-900 flex items-start gap-2.5">
               <Globe className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
               <p>
                 {isEn ? (
@@ -162,7 +162,7 @@ export function ArticleDetailView({
           )}
 
           {/* Category & Date */}
-          <div className="flex flex-wrap items-center gap-4 text-xs text-ink-soft mb-4">
+          <div className="flex flex-wrap items-center gap-4 text-[13px] text-ink-soft mb-4">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-unram-50 border border-hairline font-medium text-unram-600 uppercase tracking-wider">
               <Tag className="w-3 h-3" />
               {category}
@@ -214,7 +214,7 @@ export function ArticleDetailView({
           )}
 
           {/* Official Contact Note */}
-          <div className="mt-12 p-6 rounded-[4px] bg-unram-50 border border-hairline text-xs text-ink-soft leading-relaxed">
+          <div className="mt-12 p-6 rounded-[4px] bg-unram-50 border border-hairline text-sm text-ink-soft leading-relaxed">
             <p className="font-semibold text-ink uppercase tracking-wider mb-1">
               {isEn ? 'Official Press & Mobility Inquiries' : 'Layanan Pers & Konfirmasi Resmi KUI UNRAM'}
             </p>
@@ -252,12 +252,12 @@ export function ArticleDetailView({
                         src={other.image || '/images/hero-campus.jpg'}
                         alt={otherTitle || 'Related news'}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="object-cover"
                         sizes="(min-width: 640px) 240px, 100vw"
                       />
                     </div>
-                    <p className="text-[11px] text-ink-soft">{otherDate}</p>
-                    <h3 className="font-serif text-sm font-normal text-ink group-hover:text-unram-600 transition-colors line-clamp-2 leading-snug">
+                    <p className="text-[13px] text-ink-soft">{otherDate}</p>
+                    <h3 className="font-serif text-base font-normal text-ink group-hover:text-unram-600 line-clamp-2 leading-snug">
                       {otherTitle}
                     </h3>
                   </Link>

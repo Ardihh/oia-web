@@ -1,9 +1,11 @@
-import React, { useEffect } from 'react';
-import { Save, AlertCircle, Loader2, RotateCcw } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { Save } from 'lucide-react';
+import { useAdminSave } from '@/context/AdminSaveContext';
 
 interface SaveBarProps {
   isDirty: boolean;
   isSaving: boolean;
+  error?: string | null;
   onSave: () => void;
   onDiscard: () => void;
   saveLabel?: string;
@@ -13,11 +15,39 @@ interface SaveBarProps {
 export function SaveBar({
   isDirty,
   isSaving,
+  error = null,
   onSave,
   onDiscard,
   saveLabel = 'Simpan Langsung',
   discardLabel = 'Batalkan',
 }: SaveBarProps) {
+  const { setSaveStatus } = useAdminSave();
+  const wasSavingRef = useRef(false);
+
+  // Synchronize live header save-state indicator with the active section SaveBar
+  useEffect(() => {
+    const finishedSaving = wasSavingRef.current && !isSaving;
+    wasSavingRef.current = isSaving;
+
+    if (isSaving) {
+      setSaveStatus('saving');
+    } else if (error) {
+      setSaveStatus('error', error);
+    } else if (finishedSaving && isDirty) {
+      // Save completed without clearing isDirty -> conflict or save failure
+      setSaveStatus('error', 'Gagal menyimpan perubahan');
+    } else if (isDirty) {
+      setSaveStatus('dirty');
+    } else {
+      setSaveStatus('saved');
+    }
+  }, [isDirty, isSaving, error, setSaveStatus]);
+
+  useEffect(() => {
+    return () => {
+      setSaveStatus('saved');
+    };
+  }, [setSaveStatus]);
   // Listen for Ctrl+S or Cmd+S
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -38,10 +68,10 @@ export function SaveBar({
   }
 
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-xl px-4 animate-in fade-in slide-in-from-bottom-3 duration-200">
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-xl px-4">
       <div className="bg-slate-900 text-white rounded-lg shadow-xl border border-slate-700/80 p-3 sm:p-3.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse flex-shrink-0" />
+          <div className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" />
           <div className="min-w-0">
             <p className="text-xs sm:text-sm font-medium text-slate-100 truncate">
               Ada perubahan belum disimpan
@@ -57,7 +87,7 @@ export function SaveBar({
             type="button"
             onClick={onDiscard}
             disabled={isSaving}
-            className="px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition-colors disabled:opacity-50"
+            className="px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-md disabled:opacity-50"
           >
             {discardLabel}
           </button>
@@ -65,13 +95,10 @@ export function SaveBar({
             type="button"
             onClick={onSave}
             disabled={isSaving}
-            className="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md shadow-sm transition-colors flex items-center gap-1.5 disabled:opacity-50"
+            className="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-md shadow-sm flex items-center gap-1.5 disabled:opacity-50"
           >
             {isSaving ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Menyimpan...</span>
-              </>
+              <span>Menyimpan...</span>
             ) : (
               <>
                 <Save className="w-3.5 h-3.5" />

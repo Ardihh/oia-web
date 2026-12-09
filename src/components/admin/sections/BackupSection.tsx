@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Upload, Loader2, CheckCircle2, AlertCircle, HardDrive, ArrowRight } from 'lucide-react';
+import { Download, Upload, HardDrive, ArrowRight } from 'lucide-react';
 import { FormSection } from '../ui';
 import { SiteContent } from '@/context/ContentContext';
 import { downloadRawBackup, validateSiteContent } from '@/lib/schemaValidator';
@@ -55,7 +55,19 @@ export function BackupSection({
       if (confirm('Terapkan seluruh data dari berkas cadangan ini ke sistem live?')) {
         const content = validation.sanitizedContent;
         // Save live sections
-        const sections = ['hero', 'about', 'services', 'stats', 'guides', 'faq', 'contact', 'partners'];
+        const sections = [
+          'hero',
+          'about',
+          'services',
+          'stats',
+          'guides',
+          'faq',
+          'contact',
+          'partners',
+          'quickLinks',
+          'audiences',
+          'navigation',
+        ];
         for (const sec of sections) {
           if ((content as any)[sec]) {
             await saveLiveSection(sec, (content as any)[sec]);
@@ -166,13 +178,10 @@ export function BackupSection({
               type="button"
               onClick={handleCutoverTool}
               disabled={isMigrating}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-md shadow-xs transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-md shadow-xs disabled:opacity-50"
             >
               {isMigrating ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Memproses Migrasi...</span>
-                </>
+                <span>Memproses Migrasi...</span>
               ) : (
                 <>
                   <span>Jalankan Sinkronisasi Sekarang</span>
@@ -204,7 +213,7 @@ export function BackupSection({
               type="button"
               onClick={handleExport}
               disabled={isExporting}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Unduh Berkas JSON</span>
@@ -216,7 +225,7 @@ export function BackupSection({
             <p className="text-xs text-slate-500 leading-relaxed">
               Pilih berkas JSON cadangan yang valid untuk diterapkan ke sistem.
             </p>
-            <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               <span>{isImporting ? 'Memproses Berkas...' : 'Pilih Berkas JSON'}</span>
               <input

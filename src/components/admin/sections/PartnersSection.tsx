@@ -139,7 +139,7 @@ export function PartnersSection({
           <button
             type="button"
             onClick={handleAddPartner}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Tambah Mitra</span>
@@ -157,7 +157,7 @@ export function PartnersSection({
                 <button
                   type="button"
                   onClick={() => handleRemovePartner(idx)}
-                  className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
+                  className="p-1 text-slate-400 hover:text-rose-600"
                   title="Hapus Mitra"
                 >
                   <Trash2 className="w-4 h-4" />

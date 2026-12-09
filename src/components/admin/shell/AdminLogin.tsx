@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Lock, Mail, ArrowRight, Loader2, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Lock, Mail, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { getSupabase, checkIsAdmin } from '@/lib/supabase';
 
 interface AdminLoginProps {
@@ -80,7 +80,7 @@ export function AdminLogin({ locale, onSuccess }: AdminLoginProps) {
         <div className="bg-white py-8 px-6 sm:px-8 shadow-sm border border-slate-200/80 rounded-xl">
           <form onSubmit={handleSubmit} className="space-y-4">
             {errorMsg && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-md flex items-start gap-2.5 text-xs text-rose-700 animate-in fade-in duration-150">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-md flex items-start gap-2.5 text-xs text-rose-700">
                 <AlertCircle className="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" />
                 <p className="leading-relaxed">{errorMsg}</p>
               </div>
@@ -103,7 +103,7 @@ export function AdminLogin({ locale, onSuccess }: AdminLoginProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@unram.ac.id"
-                  className="w-full h-10 pl-9 pr-3 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 transition-colors"
+                  className="w-full h-10 pl-9 pr-3 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600"
                 />
               </div>
             </div>
@@ -125,7 +125,7 @@ export function AdminLogin({ locale, onSuccess }: AdminLoginProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full h-10 pl-9 pr-3 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 transition-colors"
+                  className="w-full h-10 pl-9 pr-3 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600"
                 />
               </div>
             </div>
@@ -134,13 +134,10 @@ export function AdminLogin({ locale, onSuccess }: AdminLoginProps) {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold uppercase tracking-wider rounded-md shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold uppercase tracking-wider rounded-md shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Memverifikasi Akses...</span>
-                  </>
+                  <span>Memverifikasi akses...</span>
                 ) : (
                   <>
                     <span>Masuk ke Dashboard</span>
@@ -154,7 +151,7 @@ export function AdminLogin({ locale, onSuccess }: AdminLoginProps) {
           <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
             <Link
               href={`/${locale}/`}
-              className="hover:text-slate-700 transition-colors underline"
+              className="hover:text-slate-700 underline"
             >
               ← Kembali ke Website Utama
             </Link>

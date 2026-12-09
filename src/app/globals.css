@@ -36,7 +36,6 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     background-color: var(--paper);
     color: var(--ink);
   }
@@ -68,21 +67,7 @@
   }
 }
 
-/* Respect reduced motion (DESIGN.md) */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto !important;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+/* Instant state changes: no motion or reduced-motion overrides needed */
 
 /* Custom scroll padding for sticky navigation */
 section[id] {
@@ -192,7 +177,6 @@ section[id] {
   text-decoration: underline !important;
   text-underline-offset: 3px !important;
   font-weight: 500 !important;
-  transition: color 0.15s ease;
 }
 
 .tiptap a:hover,

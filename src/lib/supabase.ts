@@ -4,7 +4,7 @@
  */
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { SiteContent, NewsArticle } from '@/context/ContentContext';
+import { SiteContent, NewsArticle, defaultSiteContent } from '@/lib/defaultContent';
 import { validateSiteContent } from '@/lib/schemaValidator';
 import { compressImage, computeContentHash } from '@/lib/imageCompression';
 import { slugify, getArticleSlug } from '@/lib/newsUtils';
@@ -572,6 +572,61 @@ export async function saveLiveSection(
 }
 
 /**
+ * Fetch public-safe live site content (sections from site_content + ONLY published news_articles)
+ * Explicitly filters status = 'published' so drafts never leak even when an admin session is active.
+ */
+export async function getPublicLiveContent(): Promise<{
+  content: SiteContent;
+  version: number;
+  updatedAt?: string;
+} | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+
+  try {
+    const { data, error } = await supabase
+      .from('site_content')
+      .select('content, version, updated_at')
+      .eq('id', 'main')
+      .maybeSingle();
+
+    if (!error && data?.content) {
+      let news: NewsArticle[] = [];
+      try {
+        const { data: newsRows, error: newsErr } = await supabase
+          .from('news_articles')
+          .select('*')
+          .eq('status', 'published')
+          .order('published_at', { ascending: false });
+
+        if (!newsErr && Array.isArray(newsRows)) {
+          news = newsRows.map(transformDbNewsRow);
+        }
+      } catch {
+        // Ignore and keep empty array
+      }
+
+      const fullContent: SiteContent = {
+        ...defaultSiteContent,
+        ...data.content,
+        news,
+        updatedAt: data.updated_at,
+      };
+      const validation = validateSiteContent(fullContent);
+      return {
+        content: validation.valid && validation.sanitizedContent ? validation.sanitizedContent : fullContent,
+        version: data.version || 1,
+        updatedAt: data.updated_at,
+      };
+    }
+  } catch (err) {
+    console.warn('Error fetching public live site_content:', err);
+  }
+
+  return null;
+}
+
+/**
  * Fetch full live site content (sections from site_content + articles from news_articles)
  */
 export async function getLiveContent(): Promise<{
@@ -594,6 +649,7 @@ export async function getLiveContent(): Promise<{
       // Also get news articles
       const news = await getAdminNewsArticles();
       const fullContent: SiteContent = {
+        ...defaultSiteContent,
         ...data.content,
         news,
         updatedAt: data.updated_at,
