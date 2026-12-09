@@ -29,7 +29,9 @@ export function HistorySection({ showToast, onRestored }: HistorySectionProps) {
   }, []);
 
   const handleRestoreConfirm = async () => {
-    if (!selectedHistoryId) return;
+    if (!selectedHistoryId || !Number.isSafeInteger(selectedHistoryId) || selectedHistoryId <= 0) {
+      return;
+    }
     setRestoring(true);
     try {
       const res = await restoreSiteContentHistory(selectedHistoryId);
@@ -107,7 +109,12 @@ export function HistorySection({ showToast, onRestored }: HistorySectionProps) {
 
                 <button
                   type="button"
-                  onClick={() => setSelectedHistoryId(item.id)}
+                  onClick={() => {
+                    const numericId = Number(item.id);
+                    if (Number.isSafeInteger(numericId) && numericId > 0) {
+                      setSelectedHistoryId(numericId);
+                    }
+                  }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-blue-700 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-md self-start sm:self-auto"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />

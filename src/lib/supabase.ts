@@ -873,13 +873,28 @@ export async function listSiteContentHistory(): Promise<any[]> {
  * Restore an archived history snapshot to live site_content via RPC
  */
 export async function restoreSiteContentHistory(
-  historyId: number
+  historyId: number | string
 ): Promise<{ success: boolean; error?: string }> {
   const supabase = getSupabase();
   if (!supabase) return { success: false, error: 'Koneksi Supabase tidak aktif' };
+
+  const numericId =
+    typeof historyId === 'number'
+      ? historyId
+      : typeof historyId === 'string' && historyId.trim() !== ''
+      ? Number(historyId.trim())
+      : NaN;
+
+  if (!Number.isSafeInteger(numericId) || numericId <= 0) {
+    return {
+      success: false,
+      error: 'ID riwayat tidak valid untuk pemulihan (harus berupa bilangan bulat positif).',
+    };
+  }
+
   try {
     const { error } = await supabase.rpc('restore_site_content', {
-      history_id: historyId,
+      history_id: numericId,
     });
     if (error) return { success: false, error: error.message };
     await triggerRevalidate(['site-content']);
