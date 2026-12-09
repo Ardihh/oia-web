@@ -879,7 +879,7 @@ export async function restoreSiteContentHistory(
   if (!supabase) return { success: false, error: 'Koneksi Supabase tidak aktif' };
   try {
     const { error } = await supabase.rpc('restore_site_content', {
-      p_history_id: historyId,
+      history_id: historyId,
     });
     if (error) return { success: false, error: error.message };
     await triggerRevalidate(['site-content']);
