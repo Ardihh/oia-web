@@ -51,11 +51,12 @@ export function ImpactStats({ locale }: ImpactStatsProps) {
                 key={stat.id || index}
                 className="py-8 sm:py-10 px-6 sm:px-8 text-left flex flex-col justify-start"
               >
-                {/* Static Newsreader Numeral */}
+                {/* Global Footprint Stat Numeral */}
                 <div className="font-serif text-4xl sm:text-5xl lg:text-[56px] font-normal text-paper tabular-nums leading-none tracking-tight">
                   <AnimatedCounter
                     value={stat.value}
                     suffix={stat.suffix}
+                    locale={locale}
                   />
                 </div>
 

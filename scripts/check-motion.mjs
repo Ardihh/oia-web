@@ -24,12 +24,17 @@ const TARGET_EXTENSIONS = new Set([
   '.mdx',
 ]);
 
-// Documented allowlist: HeroMedia is the sole component permitted for optional ambient hero video playback
+// Documented allowlist: only HeroMedia (ambient video) and AnimatedCounter (viewport count-up) are permitted motion exceptions
 const ALLOWLIST = [
   {
     file: 'src/components/sections/HeroMedia.tsx',
     rule: '*',
-    reason: 'Optional muted hero background video (only moving element allowed; gated on viewport >=768px, reduced-motion, and saveData).',
+    reason: 'Optional muted hero background video (gated on viewport >=768px, reduced-motion, and saveData).',
+  },
+  {
+    file: 'src/components/ui/AnimatedCounter.tsx',
+    rule: 'raf',
+    reason: 'Once-per-view IntersectionObserver + ease-out cubic requestAnimationFrame count-up on Global Footprint & Impact stats (gated on prefers-reduced-motion and Save-Data).',
   },
 ];
 

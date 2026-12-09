@@ -93,7 +93,9 @@ Content comes first. The entire product (public site and admin CMS) has **zero a
   - Hover and focus change color, border color, or underline only.
   - Menus, card panels, accordions, modals, and drawers open and close instantly.
   - No carousels or auto-rotating banners.
-- **Hero video motion exception**: `HeroMedia.tsx` (`src/components/sections/HeroMedia.tsx`) is the sole component allowlisted in [scripts/check-motion.mjs](../scripts/check-motion.mjs) for an optional muted looping background `<video>` (gated on `>=768px`, `prefers-reduced-motion: no-preference`, `!connection.saveData`, post-`load` playback, and a visible keyboard pause/play toggle).
+- **Motion exceptions (only two components allowlisted)**:
+  1. `HeroMedia.tsx` (`src/components/sections/HeroMedia.tsx`): optional muted looping background `<video>` (gated on `>=768px`, `prefers-reduced-motion: no-preference`, `!connection.saveData`, post-`load` playback, and keyboard pause/play toggle).
+  2. `AnimatedCounter.tsx` (`src/components/ui/AnimatedCounter.tsx`): once-per-view count-up using plain React, `IntersectionObserver` (`threshold: 0.3`), and `requestAnimationFrame` (ease-out cubic ~1.4s; no `motion` library, no glow/scale/spring, SSR final values preserved, `sr-only` accessible total, locale thousands separator, decimal support, width reserved in `ch`, and immediate final value under `prefers-reduced-motion` or `Save-Data`).
 - Enforced automatically via `npm run check:motion` ([scripts/check-motion.mjs](../scripts/check-motion.mjs)).
 
 ---

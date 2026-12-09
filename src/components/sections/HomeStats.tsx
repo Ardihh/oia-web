@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
+import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
 import { useSiteContent, StatItem } from '@/context/ContentContext';
 
 interface HomeStatsProps {
@@ -65,10 +66,6 @@ export function HomeStats({ locale }: HomeStatsProps) {
           {items.map((stat, idx) => {
             const label = stat.label?.[lang] || stat.label?.id || '';
             const desc = stat.desc?.[lang] || stat.desc?.id || '';
-            const numeric = parseInt(String(stat.value).replace(/[^0-9]/g, ''), 10);
-            const displayVal = Number.isNaN(numeric)
-              ? String(stat.value)
-              : numeric.toLocaleString(isEn ? 'en-US' : 'id-ID');
 
             return (
               <div
@@ -76,8 +73,11 @@ export function HomeStats({ locale }: HomeStatsProps) {
                 className="py-6 sm:py-8 px-4 sm:px-6 text-left flex flex-col justify-start"
               >
                 <div className="font-serif text-4xl sm:text-[46px] font-normal text-paper tabular-nums leading-none tracking-tight">
-                  <span>{displayVal}</span>
-                  {stat.suffix && <span className="ml-0.5">{stat.suffix}</span>}
+                  <AnimatedCounter
+                    value={stat.value}
+                    suffix={stat.suffix}
+                    locale={locale}
+                  />
                 </div>
                 <h3 className="text-base font-semibold text-blue-100 mt-3 leading-snug">
                   {label}
