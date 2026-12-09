@@ -73,6 +73,14 @@ Sebelum mengeksekusi migrasi SQL apa pun di SQL Editor:
 
 ---
 
+### Migrasi 5: Dukungan Video Hero di Bucket `site-media` (`0006_hero_video.sql`)
+1. Buka file [`supabase/migrations/0006_hero_video.sql`](../supabase/migrations/0006_hero_video.sql).
+2. Salin seluruh isi skrip dan jalankan di SQL Editor Supabase.
+3. Skrip ini bersifat **ADDITIVE** (tidak mengubah batas ukuran 10 MB atau kebijakan RLS storage):
+   - Memperluas kolom `allowed_mime_types` pada bucket `site-media` agar menerima `video/mp4` dan `video/webm` untuk latar video opsional Hero.
+
+---
+
 ## 4. Kueri Verifikasi Keamanan & Integritas Data
 
 Jalankan kueri berikut di SQL Editor Supabase untuk memastikan seluruh migrasi berhasil 100%:

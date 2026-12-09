@@ -4,6 +4,7 @@ export * from './TextArea';
 export * from './Select';
 export * from './BilingualField';
 export * from './ImageField';
+export * from './VideoField';
 export * from './FileField';
 export * from './SaveBar';
 export * from './Toast';

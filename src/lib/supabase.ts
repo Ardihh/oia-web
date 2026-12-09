@@ -397,9 +397,12 @@ export async function sanitizeAndUploadAllDataUrls(content: any): Promise<any> {
  * - Images are compressed to max 1600px, ~0.82 WebP/PNG
  * - Content-hashed filenames prevent caching collisions
  */
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB per-file bucket limit
+const ALLOWED_VIDEO_MIMES = new Set(['video/mp4', 'video/webm']);
+
 export async function uploadMedia(
   file: File,
-  category: 'images' | 'files' = 'images'
+  category: 'images' | 'files' | 'videos' = 'images'
 ): Promise<{
   success: boolean;
   path: string;
@@ -422,6 +425,29 @@ export async function uploadMedia(
       publicUrl: '',
       error: 'Format SVG tidak diizinkan demi keamanan sistem. Silakan gunakan format PNG, WebP, atau JPEG.',
     };
+  }
+
+  // Enforce strict MP4/WebM & 10 MB cap for hero videos (no client-side transcoding)
+  if (category === 'videos') {
+    const extLower = file.name.split('.').pop()?.toLowerCase() || '';
+    const validExt = extLower === 'mp4' || extLower === 'webm';
+    const validMime = file.type ? ALLOWED_VIDEO_MIMES.has(file.type.toLowerCase()) : validExt;
+    if (!validExt || !validMime) {
+      return {
+        success: false,
+        path: '',
+        publicUrl: '',
+        error: 'Format video harus berupa MP4 (H.264) atau WebM.',
+      };
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return {
+        success: false,
+        path: '',
+        publicUrl: '',
+        error: `Ukuran berkas (${(file.size / (1024 * 1024)).toFixed(1)} MB) melebihi batas maksimum 10 MB.`,
+      };
+    }
   }
 
   try {

@@ -133,6 +133,16 @@ export interface NavGroupItem {
   items: NavCardItem[];
 }
 
+export type HeroMediaType = 'image' | 'video';
+export type HeroScrimStrength = 'soft' | 'medium' | 'strong';
+export type HeroFocusX = 'left' | 'center' | 'right';
+export type HeroFocusY = 'top' | 'center' | 'bottom';
+
+export interface HeroFocusPoint {
+  x?: HeroFocusX;
+  y?: HeroFocusY;
+}
+
 export interface SiteContent {
   schemaVersion?: number;
   updatedAt?: string;
@@ -146,6 +156,11 @@ export interface SiteContent {
     trustPill: { id: string; en: string };
     bgImage: string;
     bgImageAlt?: { id: string; en: string };
+    isDecorative?: boolean;
+    mediaType?: HeroMediaType;
+    videoUrl?: string;
+    scrim?: HeroScrimStrength;
+    focus?: HeroFocusPoint;
   };
   admissionSteps?: AdmissionStepItem[];
   about: {
@@ -1014,8 +1029,8 @@ export const defaultSiteContent: SiteContent = {
       en: 'Lombok for an Interconnected Future',
     },
     subtitle: {
-      id: 'KUI Universitas Mataram memfasilitasi pertukaran mahasiswa, kolaborasi riset internasional, dan kemitraan akademik lintas benua di jantung Nusa Tenggara Barat.',
-      en: 'The Office of International Affairs of Universitas Mataram connects students, faculty, and research consortia across continents from the tropical heart of West Nusa Tenggara.',
+      id: 'KUI Universitas Mataram memfasilitasi pertukaran mahasiswa, kolaborasi riset internasional, dan kemitraan akademik lintas benua di Nusa Tenggara Barat.',
+      en: 'The Office of International Affairs connects UNRAM students, faculty, and global research consortia from Lombok, West Nusa Tenggara.',
     },
     ctaStudy: {
       id: 'Kuliah di UNRAM',
@@ -1034,6 +1049,11 @@ export const defaultSiteContent: SiteContent = {
       id: 'Gedung Rektorat dan Kantor Urusan Internasional Universitas Mataram, Lombok',
       en: 'Universitas Mataram Rectorate and Office of International Affairs Campus, Lombok',
     },
+    isDecorative: false,
+    mediaType: 'image',
+    videoUrl: '',
+    scrim: 'medium',
+    focus: { x: 'center', y: 'center' },
   },
   admissionSteps: [
     {

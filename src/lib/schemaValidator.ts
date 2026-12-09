@@ -123,6 +123,23 @@ export function validateSiteContent(data: any): ValidationResult {
       ctaStudy: data.hero?.ctaStudy || data.hero?.ctaPrimary || defaultSiteContent.hero.ctaStudy,
       ctaPartner: data.hero?.ctaPartner || data.hero?.ctaSecondary || defaultSiteContent.hero.ctaPartner,
       bgImageAlt: data.hero?.bgImageAlt || defaultSiteContent.hero.bgImageAlt,
+      isDecorative: typeof data.hero?.isDecorative === 'boolean' ? data.hero.isDecorative : false,
+      mediaType: data.hero?.mediaType === 'video' ? 'video' : 'image',
+      videoUrl: typeof data.hero?.videoUrl === 'string' ? data.hero.videoUrl : '',
+      scrim:
+        data.hero?.scrim === 'soft' || data.hero?.scrim === 'strong'
+          ? data.hero.scrim
+          : 'medium',
+      focus: {
+        x:
+          data.hero?.focus?.x === 'left' || data.hero?.focus?.x === 'right'
+            ? data.hero.focus.x
+            : 'center',
+        y:
+          data.hero?.focus?.y === 'top' || data.hero?.focus?.y === 'bottom'
+            ? data.hero.focus.y
+            : 'center',
+      },
     },
     about: {
       ...defaultSiteContent.about,

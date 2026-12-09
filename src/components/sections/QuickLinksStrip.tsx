@@ -10,10 +10,13 @@ interface QuickLinksStripProps {
   locale: string;
 }
 
+/**
+ * Quick-access tile strip: renders as a white bar overlapping the bottom edge
+ * of the hero on desktop (>=1024px) and a clean non-overlapping grid below 1024px.
+ */
 export function QuickLinksStrip({ locale }: QuickLinksStripProps) {
   const { content } = useSiteContent();
   const isEn = locale === 'en';
-  const lang = isEn ? 'en' : 'id';
 
   const source: QuickLinkItem[] =
     Array.isArray(content?.quickLinks) && content.quickLinks.length > 0
@@ -33,20 +36,30 @@ export function QuickLinksStrip({ locale }: QuickLinksStripProps) {
   return (
     <section
       aria-label={isEn ? 'Quick Access' : 'Akses Cepat'}
-      className="py-6 sm:py-8 bg-paper border-b border-hairline"
+      className="bg-paper border-b border-hairline pt-6 pb-8 lg:pt-0 lg:pb-10"
     >
-      <Container>
-        <div className={`grid grid-cols-2 md:grid-cols-3 ${lgGridClass} gap-3 sm:gap-4`}>
-          {tiles.map((tile) => {
-            const label = (isEn ? tile.label?.en || tile.label?.id : tile.label?.id || tile.label?.en) || '';
-            const hint = (isEn ? tile.hint?.en || tile.hint?.id : tile.hint?.id || tile.hint?.en) || '';
+      <Container className="relative z-20 lg:-mt-14">
+        <div
+          className={`grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 lg:gap-0 ${lgGridClass} lg:rounded-[6px] lg:border lg:border-hairline lg:bg-surface lg:overflow-hidden`}
+        >
+          {tiles.map((tile, idx) => {
+            const label =
+              (isEn ? tile.label?.en || tile.label?.id : tile.label?.id || tile.label?.en) || '';
+            const hint =
+              (isEn ? tile.hint?.en || tile.hint?.id : tile.hint?.id || tile.hint?.en) || '';
             const href = resolveInternalHref(tile.href, locale);
+            const hasTopDividerOnEight =
+              (tiles.length === 4 || tiles.length === 8) && idx >= 4 ? 'lg:border-t lg:border-hairline' : '';
+            const hasLeftDividerDesktop =
+              idx > 0 && !((tiles.length === 4 || tiles.length === 8) && idx === 4)
+                ? 'lg:border-l lg:border-hairline'
+                : '';
 
             return (
               <Link
                 key={tile.id}
                 href={href}
-                className="group min-h-[88px] h-full p-4 rounded-[4px] border border-hairline bg-surface hover:border-unram-600 hover:bg-unram-50 flex flex-col justify-between text-left"
+                className={`group min-h-[88px] lg:min-h-[104px] h-full p-4 rounded-[4px] lg:rounded-none border lg:border-0 border-hairline bg-surface hover:border-unram-600 hover:bg-unram-50 flex flex-col justify-between text-left ${hasLeftDividerDesktop} ${hasTopDividerOnEight}`}
               >
                 <CmsIcon
                   name={tile.icon}

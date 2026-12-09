@@ -66,11 +66,16 @@ Cards are allowed and expected across navigation panels, quick-access tiles, aud
 - **Icons**:
   - One icon style: `lucide-react` line icons, `strokeWidth={1.5}`, size `20px`–`24px` (`w-5 h-5` to `w-6 h-6`), color brand blue (`text-unram-600`) or ink-soft (`text-ink-soft`).
 - **Explicitly banned**:
-  - Gradients, glows, colored shadows
+  - Gradients (except the sole hero background scrim documented in Section 4a), glows, colored shadows
   - Icons inside colored circles
   - Pill shapes (for cards, tags, or navigation items)
   - Emoji
   - Stock handshake or globe imagery
+
+### 3a. Hero Brand-Navy Gradient Scrim Exception
+The full-width home hero background media uses the site's **only** gradient: a directional `#0C1830` (`--blue-950`) scrim over the hero photo/video so white typography maintains at least WCAG AA contrast even across bright areas. No purple or multi-hue gradients are used:
+- Desktop (`md+`): left-to-right in `--blue-950` (`0%` ~0.92 opacity -> `45%` ~0.78 -> `75%` ~0.25 -> `100%` transparent, scaled by `soft` / `medium` / `strong` presets).
+- Mobile (`<768px`): bottom-to-top in `--blue-950` (bottom ~0.92 -> `55%` ~0.60 -> top ~0.15).
 
 ---
 
@@ -88,6 +93,7 @@ Content comes first. The entire product (public site and admin CMS) has **zero a
   - Hover and focus change color, border color, or underline only.
   - Menus, card panels, accordions, modals, and drawers open and close instantly.
   - No carousels or auto-rotating banners.
+- **Hero video motion exception**: `HeroMedia.tsx` (`src/components/sections/HeroMedia.tsx`) is the sole component allowlisted in [scripts/check-motion.mjs](../scripts/check-motion.mjs) for an optional muted looping background `<video>` (gated on `>=768px`, `prefers-reduced-motion: no-preference`, `!connection.saveData`, post-`load` playback, and a visible keyboard pause/play toggle).
 - Enforced automatically via `npm run check:motion` ([scripts/check-motion.mjs](../scripts/check-motion.mjs)).
 
 ---
