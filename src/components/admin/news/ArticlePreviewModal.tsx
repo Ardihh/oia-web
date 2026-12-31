@@ -103,7 +103,7 @@ export function ArticlePreviewModal({ article, onClose }: ArticlePreviewModalPro
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/85 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/85">
       {/* Top Preview Controls Bar (Sticky at top of preview overlay) */}
       <div className="sticky top-0 z-30 h-14 px-4 bg-unram-950 text-white border-b border-unram-800 flex items-center justify-between gap-4 shadow-md">
         <div className="flex items-center gap-3 min-w-0">
@@ -123,7 +123,7 @@ export function ArticlePreviewModal({ article, onClose }: ArticlePreviewModalPro
             <button
               type="button"
               onClick={() => setPreviewLang('en')}
-              className={`px-3 py-1 rounded-md transition-colors ${
+              className={`px-3 py-1 rounded-md ${
                 previewLang === 'en' ? 'bg-white text-slate-900 font-semibold shadow-sm' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -132,7 +132,7 @@ export function ArticlePreviewModal({ article, onClose }: ArticlePreviewModalPro
             <button
               type="button"
               onClick={() => setPreviewLang('id')}
-              className={`px-3 py-1 rounded-md transition-colors ${
+              className={`px-3 py-1 rounded-md ${
                 previewLang === 'id' ? 'bg-white text-slate-900 font-semibold shadow-sm' : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -145,7 +145,7 @@ export function ArticlePreviewModal({ article, onClose }: ArticlePreviewModalPro
             <button
               type="button"
               onClick={() => setDeviceMode('desktop')}
-              className={`px-2.5 py-1 rounded-md transition-colors flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-md flex items-center gap-1.5 ${
                 deviceMode === 'desktop' ? 'bg-white text-slate-900 font-semibold shadow-sm' : 'text-slate-300 hover:text-white'
               }`}
               title="Tampilan Desktop / Layar Penuh"
@@ -156,7 +156,7 @@ export function ArticlePreviewModal({ article, onClose }: ArticlePreviewModalPro
             <button
               type="button"
               onClick={() => setDeviceMode('mobile')}
-              className={`px-2.5 py-1 rounded-md transition-colors flex items-center gap-1.5 ${
+              className={`px-2.5 py-1 rounded-md flex items-center gap-1.5 ${
                 deviceMode === 'mobile' ? 'bg-white text-slate-900 font-semibold shadow-sm' : 'text-slate-300 hover:text-white'
               }`}
               title="Tampilan Layar Ponsel (375px)"
@@ -171,7 +171,7 @@ export function ArticlePreviewModal({ article, onClose }: ArticlePreviewModalPro
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+          className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
           title="Tutup Pratinjau (Esc)"
         >
           <X className="w-5 h-5" />
@@ -181,7 +181,7 @@ export function ArticlePreviewModal({ article, onClose }: ArticlePreviewModalPro
       {/* Preview Scrollable Canvas */}
       <div className="p-3 sm:p-6 lg:p-8 min-h-[calc(100vh-3.5rem)] flex justify-center items-start">
         <div
-          className={`bg-paper rounded-lg shadow-2xl transition-all duration-300 flex flex-col border border-hairline/60 my-2 mb-20 ${
+          className={`bg-paper rounded-lg shadow-2xl flex flex-col border border-hairline/60 my-2 mb-20 ${
             deviceMode === 'mobile' ? 'w-[375px]' : 'w-full max-w-4xl'
           }`}
         >
@@ -210,7 +210,7 @@ export function ArticlePreviewModal({ article, onClose }: ArticlePreviewModalPro
               <button
                 type="button"
                 onClick={handleShare}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-hairline bg-surface text-xs font-medium text-ink-soft hover:text-ink transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-hairline bg-surface text-xs font-medium text-ink-soft hover:text-ink"
               >
                 {copied ? (
                   <>

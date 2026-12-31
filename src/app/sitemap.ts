@@ -1,14 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/siteUrl';
-import { getServerSiteContent } from '@/lib/serverContent';
-import { SECTIONS } from '@/lib/routes';
+import { getLiveNewsArticles, getServerSiteContent } from '@/lib/serverContent';
+import { SECTIONS, AUDIENCE_SLUGS } from '@/lib/routes';
 import { getArticleSlug } from '@/lib/newsUtils';
 
-export const dynamic = 'force-static';
+export const revalidate = 3600; // Cache sitemap for 1 hour
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
-  const { content } = await getServerSiteContent();
   const buildDate = new Date();
 
   const entries: MetadataRoute.Sitemap = [];
@@ -49,8 +48,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // 3. News Articles (all published articles with real lastmod)
-  const articles = Array.isArray(content?.news) ? content.news : [];
+  // 3. Audience pages (/for/[slug]/)
+  const { content } = await getServerSiteContent();
+  const audienceSlugs =
+    Array.isArray(content?.audiences) && content.audiences.length > 0
+      ? content.audiences.filter((a) => a.enabled !== false).map((a) => a.slug)
+      : [...AUDIENCE_SLUGS];
+
+  for (const slug of audienceSlugs) {
+    for (const locale of ['en', 'id'] as const) {
+      entries.push({
+        url: `${siteUrl}/${locale}/for/${slug}/`,
+        lastModified: buildDate,
+        changeFrequency: 'weekly',
+        priority: 0.85,
+        alternates: {
+          languages: {
+            en: `${siteUrl}/en/for/${slug}/`,
+            id: `${siteUrl}/id/for/${slug}/`,
+            'x-default': `${siteUrl}/en/for/${slug}/`,
+          },
+        },
+      });
+    }
+  }
+
+  // 4. News Articles (all live published articles with real lastmod; drafts excluded)
+  const articles = await getLiveNewsArticles();
   const publishedArticles = articles.filter((a) => a.status !== 'draft');
 
   for (const article of publishedArticles) {

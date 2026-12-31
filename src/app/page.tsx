@@ -10,7 +10,6 @@ export default function RootPage() {
       </head>
       <body className="bg-white flex items-center justify-center min-h-screen font-sans text-slate-600">
         <div className="text-center p-6">
-          <div className="w-8 h-8 border-3 border-unram-900 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm font-medium">Redirecting to Office of International Affairs...</p>
         </div>
         <script

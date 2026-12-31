@@ -158,6 +158,15 @@ const LEGACY_HASH_MAP: Record<string, SectionKey> = {
   contact: 'contact',
 };
 
+export const AUDIENCE_SLUGS = [
+  'international-students',
+  'unram-students',
+  'scholars',
+  'partners',
+] as const;
+
+export type AudienceSlug = (typeof AUDIENCE_SLUGS)[number];
+
 /**
  * Return clean localized path for a section, e.g. /en/services/
  */
@@ -168,6 +177,83 @@ export function sectionHref(locale: string, key: SectionKey | string): string {
     return `/${normLocale}/`;
   }
   return `/${normLocale}/${section.slug}/`;
+}
+
+/**
+ * Return clean localized path for an audience page, e.g. /en/for/international-students/
+ */
+export function audienceHref(locale: string, slug: string): string {
+  const normLocale = locale === 'id' ? 'id' : 'en';
+  const cleanSlug = slug.trim().replace(/^\/+|\/+$/g, '');
+  if (!cleanSlug) return `/${normLocale}/`;
+  return `/${normLocale}/for/${cleanSlug}/`;
+}
+
+/**
+ * Validate CMS-authored href: must be a recognized internal route from routes config
+ * or a valid https:// URL. Rejects empty strings, javascript:, http://, or broken paths.
+ */
+export function isValidCmsHref(
+  href: string | undefined | null,
+  extraAudienceSlugs: string[] = []
+): boolean {
+  if (!href || typeof href !== 'string') return false;
+  const trimmed = href.trim();
+  if (!trimmed) return false;
+
+  // Reject unsafe protocols and plain anchors
+  if (trimmed.startsWith('#')) return false;
+  if (/^(javascript|data|vbscript|http):/i.test(trimmed)) return false;
+
+  // External HTTPS URL
+  if (trimmed.startsWith('https://')) {
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === 'https:' && parsed.hostname.includes('.');
+    } catch {
+      return false;
+    }
+  }
+
+  // Must be root-relative internal route
+  if (!trimmed.startsWith('/')) return false;
+
+  const [rawPath] = trimmed.split(/[?#]/);
+  let normalized = rawPath.replace(/\/+$/, '') || '/';
+
+  // Strip optional leading locale (/en or /id)
+  if (normalized === '/en' || normalized === '/id') {
+    normalized = '/';
+  } else if (normalized.startsWith('/en/') || normalized.startsWith('/id/')) {
+    normalized = normalized.slice(3) || '/';
+  }
+
+  if (normalized === '/' || normalized === '/search') {
+    return true;
+  }
+
+  // Match known section routes (and /news/[slug])
+  const sectionSlugs = SECTIONS.map((s) => s.slug);
+  for (const slug of sectionSlugs) {
+    if (normalized === `/${slug}`) {
+      return true;
+    }
+    if (slug === 'news' && /^\/news\/[a-z0-9-]+$/i.test(normalized)) {
+      return true;
+    }
+  }
+
+  // Match audience routes (/for/[slug])
+  const allowedAudiences = new Set<string>([
+    ...AUDIENCE_SLUGS,
+    ...extraAudienceSlugs.map((s) => s.trim()).filter(Boolean),
+  ]);
+  if (normalized.startsWith('/for/')) {
+    const slugPart = normalized.slice(5);
+    return Boolean(slugPart && !slugPart.includes('/') && allowedAudiences.has(slugPart));
+  }
+
+  return false;
 }
 
 /**
@@ -239,23 +325,34 @@ export function resolveInternalHref(
     return `/${normLocale}/`;
   }
 
-  // 3. Already a localized clean path (e.g. "/en/services/", "/id/admission/")
+  // 3. Already a localized clean path (e.g. "/en/services/", "/id/admission/", "/en/for/scholars/")
+  if (trimmed === '/en' || trimmed === '/en/' || trimmed === '/id' || trimmed === '/id/') {
+    return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+  }
   if (trimmed.startsWith('/en/') || trimmed.startsWith('/id/')) {
-    // Replace old /stats/ with /impact/ if encountered
-    const clean = trimmed.replace(/\/(en|id)\/stats\/?$/, '/$1/impact/');
-    return clean.endsWith('/') ? clean : `${clean}/`;
+    const [pathPart, suffixPart] = trimmed.split(/(?=[?#])/);
+    const cleanPath = pathPart.replace(/\/(en|id)\/stats\/?$/, '/$1/impact/');
+    const withSlash = cleanPath.endsWith('/') ? cleanPath : `${cleanPath}/`;
+    return suffixPart ? `${withSlash}${suffixPart}` : withSlash;
   }
 
   // 4. Relative section slug without locale (e.g. "/services/", "services", "/impact/")
-  const cleanSlug = trimmed.replace(/^\/+|\/+$/g, '').toLowerCase();
-  const section = SECTIONS.find((s) => s.slug === cleanSlug || s.key === cleanSlug);
-  if (section) {
-    return sectionHref(normLocale, section.key);
+  const [pathOnly, suffixOnly] = trimmed.split(/(?=[?#])/);
+  if (pathOnly === '/') {
+    return suffixOnly ? `/${normLocale}/${suffixOnly}` : `/${normLocale}/`;
   }
 
-  // 5. General root-relative path (e.g. "/news/?id=1")
+  const cleanSlug = pathOnly.replace(/^\/+|\/+$/g, '').toLowerCase();
+  const section = SECTIONS.find((s) => s.slug === cleanSlug || s.key === cleanSlug);
+  if (section) {
+    const base = sectionHref(normLocale, section.key);
+    return suffixOnly ? `${base}${suffixOnly}` : base;
+  }
+
+  // 5. General root-relative path (e.g. "/for/international-students/", "/news/?category=...", "/search/")
   if (trimmed.startsWith('/')) {
-    return `/${normLocale}${trimmed}`;
+    const withSlash = pathOnly.endsWith('/') ? pathOnly : `${pathOnly}/`;
+    return suffixOnly ? `/${normLocale}${withSlash}${suffixOnly}` : `/${normLocale}${withSlash}`;
   }
 
   return `/${normLocale}/${trimmed}/`;

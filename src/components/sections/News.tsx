@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { motion } from 'motion/react';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -19,7 +18,7 @@ export function News({ locale }: NewsProps) {
   const lang = isEn ? 'en' : 'id';
   const { content } = useSiteContent();
 
-  const articles: NewsArticle[] = Array.isArray(content?.news) && content.news.length > 0
+  const articles: NewsArticle[] = Array.isArray(content?.news)
     ? content.news
     : defaultNews;
 
@@ -38,7 +37,7 @@ export function News({ locale }: NewsProps) {
           {/* Link to All News Archive */}
           <a
             href={`/${locale}/news/`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-unram-600 hover:text-unram-800 underline-offset-4 hover:underline flex-shrink-0"
+            className="inline-flex items-center gap-1.5 py-2 text-[13px] font-semibold uppercase tracking-wider text-unram-600 hover:text-unram-800 underline-offset-4 hover:underline flex-shrink-0"
           >
             <span>{isEn ? 'View all news & releases' : 'Lihat semua arsip berita'}</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -82,12 +81,8 @@ export function News({ locale }: NewsProps) {
             const articleHref = `/${locale}/news/?id=${encodeURIComponent(item.id)}`;
 
             return (
-              <motion.article
+              <article
                 key={item.id || index}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-30px' }}
-                transition={{ duration: 0.35, delay: index * 0.05 }}
                 className="group flex flex-col justify-between"
               >
                 <div>
@@ -98,21 +93,21 @@ export function News({ locale }: NewsProps) {
                       alt={title || 'News'}
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover group-hover:scale-102 transition-transform duration-300"
+                      className="object-cover"
                     />
                   </a>
 
                   {/* Small Eyebrow Label: Date & Category */}
-                  <p className="text-xs font-medium uppercase tracking-[0.12em] text-ink-soft mb-2">
+                  <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-soft mb-2">
                     <span>{date}</span> {category && <>&bull; <span>{category}</span></>}
                   </p>
 
                   {/* Title in Newsreader --text-h3 (DESIGN.md) */}
-                  <h3 className="font-serif text-xl sm:text-[22px] font-normal text-ink leading-snug group-hover:text-unram-600 transition-colors">
+                  <h2 className="font-serif text-xl sm:text-[22px] font-normal text-ink leading-snug group-hover:text-unram-600">
                     <a href={articleHref}>
                       {title}
                     </a>
-                  </h3>
+                  </h2>
 
                   {/* Summary */}
                   <p className="text-sm text-ink-soft leading-[1.65] mt-2.5 line-clamp-3">
@@ -120,17 +115,17 @@ export function News({ locale }: NewsProps) {
                   </p>
                 </div>
 
-                {/* Text Link: --blue-600, arrow glyph shifts 2px on hover (DESIGN.md Section 6) */}
+                {/* Text Link: --blue-600 */}
                 <div className="pt-4">
                   <a
                     href={articleHref}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-unram-600 group-hover:text-unram-700 underline-offset-4 hover:underline transition-colors"
+                    className="inline-flex items-center gap-1.5 py-1.5 text-sm font-semibold text-unram-600 group-hover:text-unram-700 underline-offset-4 hover:underline"
                   >
                     <span>{isEn ? 'Read article' : 'Baca selengkapnya'}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>

@@ -127,7 +127,7 @@ export function ArticleListView({
         <button
           type="button"
           onClick={onNewArticle}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-unram-900 hover:bg-unram-800 text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all active:scale-[0.98]"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-unram-900 hover:bg-unram-800 text-white font-bold text-xs uppercase tracking-wider shadow-sm"
         >
           <Plus className="w-4 h-4" />
           <span>Tulis Berita</span>
@@ -144,7 +144,7 @@ export function ArticleListView({
             placeholder="Cari berdasarkan judul, ringkasan, atau penulis..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-unram-900/20 focus:border-unram-900 transition-colors"
+            className="w-full pl-9 pr-4 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-unram-900/20 focus:border-unram-900"
           />
         </div>
 
@@ -155,7 +155,7 @@ export function ArticleListView({
             <button
               type="button"
               onClick={() => setStatusFilter('all')}
-              className={`px-3 py-1.5 rounded-md transition-all ${
+              className={`px-3 py-1.5 rounded-md ${
                 statusFilter === 'all'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -166,7 +166,7 @@ export function ArticleListView({
             <button
               type="button"
               onClick={() => setStatusFilter('published')}
-              className={`px-3 py-1.5 rounded-md transition-all ${
+              className={`px-3 py-1.5 rounded-md ${
                 statusFilter === 'published'
                   ? 'bg-white text-emerald-800 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -177,7 +177,7 @@ export function ArticleListView({
             <button
               type="button"
               onClick={() => setStatusFilter('draft')}
-              className={`px-3 py-1.5 rounded-md transition-all ${
+              className={`px-3 py-1.5 rounded-md ${
                 statusFilter === 'draft'
                   ? 'bg-white text-amber-800 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
@@ -224,7 +224,7 @@ export function ArticleListView({
           <button
             type="button"
             onClick={onNewArticle}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-unram-900 text-white text-xs font-bold hover:bg-unram-800 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-unram-900 text-white text-xs font-bold hover:bg-unram-800"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Tulis Berita Baru</span>
@@ -240,7 +240,7 @@ export function ArticleListView({
             return (
               <div
                 key={item.id}
-                className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 hover:border-slate-300 shadow-xs hover:shadow-sm transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group"
+                className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 hover:border-slate-300 shadow-xs hover:shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 group"
               >
                 {/* Left Section: Thumbnail & Metadata */}
                 <div className="flex items-start gap-4 flex-1 min-w-0">
@@ -250,7 +250,7 @@ export function ArticleListView({
                       alt={getTitle(item)}
                       fill
                       sizes="112px"
-                      className="object-cover group-hover:scale-102 transition-transform duration-300"
+                      className="object-cover"
                     />
                   </div>
 
@@ -282,7 +282,7 @@ export function ArticleListView({
                     </div>
 
                     {/* Article Title */}
-                    <h3 className="font-heading font-bold text-sm sm:text-base text-slate-900 group-hover:text-unram-900 line-clamp-1 transition-colors">
+                    <h3 className="font-heading font-bold text-sm sm:text-base text-slate-900 group-hover:text-unram-900 line-clamp-1">
                       {getTitle(item)}
                     </h3>
 
@@ -318,7 +318,7 @@ export function ArticleListView({
                   <button
                     type="button"
                     onClick={() => onPreviewArticle(item)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
                     title="Pratinjau tampilan publik"
                   >
                     <Eye className="w-3.5 h-3.5 text-slate-500" />
@@ -328,7 +328,7 @@ export function ArticleListView({
                   <button
                     type="button"
                     onClick={() => onEditArticle(item)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-unram-900 hover:bg-unram-800 text-white text-xs font-bold transition-colors shadow-xs"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-unram-900 hover:bg-unram-800 text-white text-xs font-bold shadow-xs"
                     title="Edit konten artikel"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
@@ -338,7 +338,7 @@ export function ArticleListView({
                   <button
                     type="button"
                     onClick={() => setArticleToDelete(item)}
-                    className="p-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 transition-colors"
+                    className="p-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600"
                     title="Hapus artikel"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -352,8 +352,8 @@ export function ArticleListView({
 
       {/* Delete Confirmation Modal Dialog */}
       {articleToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4 animate-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
             <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
               <Trash2 className="w-5 h-5" />
             </div>
@@ -373,7 +373,7 @@ export function ArticleListView({
               <button
                 type="button"
                 onClick={() => setArticleToDelete(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -383,7 +383,7 @@ export function ArticleListView({
                   onDeleteArticle(articleToDelete.id);
                   setArticleToDelete(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
               >
                 Ya, Hapus Artikel
               </button>
