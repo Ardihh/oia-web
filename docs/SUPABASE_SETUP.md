@@ -81,6 +81,11 @@ Sebelum mengeksekusi migrasi SQL apa pun di SQL Editor:
 
 ---
 
+### Migrating WordPress Images
+Untuk menyalin gambar berita lama dari `oia.unram.ac.id` ke bucket `site-media` (`news/<slug>.<ext>` dan gambar inline `news/inline/<slug>-<n>.<ext>`), gunakan [`scripts/migrate-wp-images.mjs`](../scripts/migrate-wp-images.mjs). Panduan lengkap variabel lingkungan (`ADMIN_EMAIL`, `ADMIN_PASSWORD`), mode `--dry-run`, `--limit`, serta resume kegagalan tersedia di [`docs/MIGRATING_WP_IMAGES.md`](./MIGRATING_WP_IMAGES.md).
+
+---
+
 ## 4. Kueri Verifikasi Keamanan & Integritas Data
 
 Jalankan kueri berikut di SQL Editor Supabase untuk memastikan seluruh migrasi berhasil 100%:

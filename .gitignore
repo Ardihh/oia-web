@@ -29,7 +29,11 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
-.env*.local
+.env*
+!.env.example
+
+# migration script cache/logs
+scripts/.migrate-wp-images.log.json
 
 # vercel
 .vercel
